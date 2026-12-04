@@ -66,6 +66,16 @@ class SourceOrigin(StrEnum):
     SEEN = "seen"
 
 
+# The sources people follow: approved and on the watch list (`s` is `source`). Seen ones are
+# only history, so nobody follows them.
+WATCHED_SQL = "s.approval = 'approved' AND s.origin IN ('config', 'suggestion')"
+
+
+def is_watched(approval: str, origin: str) -> bool:
+    """An approved source on the watch list (see WATCHED_SQL)."""
+    return approval == SourceApproval.APPROVED.value and origin != SourceOrigin.SEEN.value
+
+
 class Source(SQLModel, table=True):
     __tablename__ = "source"
     __table_args__ = (

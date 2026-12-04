@@ -26,6 +26,7 @@ from jobradar.db.models import (
     CATALOG_STATUSES,
     OWNER,
     USER_STATUSES,
+    WATCHED_SQL,
     Artifact,
     FeedBoard,
     FetchedPage,
@@ -35,10 +36,10 @@ from jobradar.db.models import (
     Platform,
     RawMessage,
     Source,
-    SourceApproval,
     TaskStatus,
     User,
     WatchedPage,
+    is_watched,
 )
 from jobradar.db.textsearch import TextQuery
 from jobradar.db.types import use_text_values
@@ -173,11 +174,11 @@ def _own_old_rows(engine: Engine) -> None:
             now_iso = to_iso(utcnow())
             c.execute(
                 text(
-                    "INSERT INTO user_sources (user_id, source_id, followed_at) "
+                    "INSERT INTO user_sources (user_id, source_id, followed_at) "  # noqa: S608
                     "SELECT u.id, s.id, :now "
                     "FROM users u "
                     "CROSS JOIN source s "
-                    "WHERE s.approval = 'approved' AND u.deleted_at IS NULL "
+                    f"WHERE {WATCHED_SQL} AND u.deleted_at IS NULL "
                     "ON CONFLICT DO NOTHING"
                 ),
                 {"now": now_iso},
@@ -446,12 +447,6 @@ class Repo:
         engine = root.execution_options(jobradar_user=user_id) if self.pg else root
         return Repo(engine, self._clock, user_id, scoped=True, root=root)
 
-    def _unscoped(self) -> Repo:
-        """The database without user scoping, using the login role (bypasses RLS)."""
-        if not self.is_scoped:
-            return self
-        return Repo(self._root, self._clock, OWNER, scoped=False, root=self._root)
-
     def for_user(self, user_id: str) -> Repo:
         """The same database for someone else: scoped if this one is."""
         if user_id == self.user_id:
@@ -568,8 +563,8 @@ class Repo:
             src = s.exec(
                 select(Source).where(Source.platform == platform, Source.chat_id == chat_id)
             ).first()
-            was_approved = src is not None and src.approval == SourceApproval.APPROVED.value
-            transition_to_approved = approval == SourceApproval.APPROVED.value and not was_approved
+            was_watched = src is not None and is_watched(src.approval, src.origin)
+            now_watched = is_watched(approval, origin) and not was_watched
             if src is None:
                 src = Source(
                     platform=platform,
@@ -591,7 +586,7 @@ class Repo:
             s.commit()
             s.refresh(src)
 
-        if transition_to_approved and src.id is not None:
+        if now_watched and src.id is not None:
             self.auto_follow_approved_source(src.id)
 
         return src
@@ -640,7 +635,8 @@ class Repo:
         return {r[0] for r in rows}
 
     def auto_follow_approved_source(self, source_id: int) -> int:
-        """When an admin approves a source into the catalog, all active users follow it.
+        """When a source joins the watch list (config, or an approved suggestion), all active
+        users follow it.
 
         Runs on the unscoped (root) connection to insert across all users under RLS.
         """
@@ -655,22 +651,6 @@ class Repo:
                     "ON CONFLICT (user_id, source_id) DO NOTHING"
                 ),
                 {"source_id": source_id, "now": now},
-            )
-        return int(res.rowcount) if res.rowcount and res.rowcount > 0 else 0
-
-    def auto_follow_all_approved_sources(self, user_id: str) -> int:
-        """When a new user signs up, they follow every approved catalog source."""
-        now = self._now()
-        with self._tx() as c:
-            res = c.execute(
-                text(
-                    "INSERT INTO user_sources (user_id, source_id, followed_at) "
-                    "SELECT :uid, id, :now "
-                    "FROM source "
-                    "WHERE approval = 'approved' "
-                    "ON CONFLICT (user_id, source_id) DO NOTHING"
-                ),
-                {"uid": user_id, "now": now},
             )
         return int(res.rowcount) if res.rowcount and res.rowcount > 0 else 0
 
@@ -1564,10 +1544,10 @@ class Repo:
             s.flush()
             s.execute(
                 text(
-                    "INSERT INTO user_sources (user_id, source_id, followed_at) "
-                    "SELECT :uid, id, :now "
-                    "FROM source "
-                    "WHERE approval = 'approved' "
+                    "INSERT INTO user_sources (user_id, source_id, followed_at) "  # noqa: S608
+                    "SELECT :uid, s.id, :now "
+                    "FROM source s "
+                    f"WHERE {WATCHED_SQL} "
                     "ON CONFLICT (user_id, source_id) DO NOTHING"
                 ),
                 {"uid": user.id, "now": now},

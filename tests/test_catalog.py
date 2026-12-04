@@ -308,3 +308,38 @@ def test_already_approved_resync_preserves_unfollow(repo: Repo, clock: FakeClock
     # Re-syncing config (already approved) does not undo unfollow
     sync_config(repo, configured())
     assert board.id not in catalog.list_followed(ctx_u2)
+
+
+def test_seen_sources_are_not_followed(repo: Repo, clock: FakeClock) -> None:
+    from jobradar.db.models import Platform
+    from jobradar.saas.auth import Identity
+    from jobradar.services.users import sign_in
+
+    stranger(repo)
+    ctx_u2 = here(repo, clock, "u2")
+    # A chat a forwarded message came from: approved by default, but only history.
+    seen = repo.upsert_source(Platform.TELEGRAM, "-100777", "Some chat")
+    assert seen.id is not None and seen.origin == SourceOrigin.SEEN.value
+    assert seen.id not in catalog.list_followed(ctx_u2)
+    with pytest.raises(Refused, match="Only approved"):
+        catalog.follow(ctx_u2, seen.id)
+
+    who = Identity(
+        uid="fb-late", email="late@example.com", email_verified=True, phone=None, name="Late",
+        way="google.com", auth_time=1728374400, issued_at=1728374400, admin=False,
+    )  # fmt: skip
+    late = sign_in(here(repo, clock, "owner"), who, admin_email="admin@example.com")
+    assert seen.id not in catalog.list_followed(here(repo, clock, late.id))
+
+
+def test_a_seen_source_added_to_config_is_followed(repo: Repo, clock: FakeClock) -> None:
+    stranger(repo)
+    ctx_u2 = here(repo, clock, "u2")
+    put = {"title": "Stripe", "approval": SourceApproval.APPROVED.value, "detail_json": None}
+    seen = repo.put_catalog_source(
+        "board", "greenhouse:stripe", origin=SourceOrigin.SEEN.value, **put
+    )
+    assert seen.id is not None and seen.id not in catalog.list_followed(ctx_u2)
+
+    repo.put_catalog_source("board", "greenhouse:stripe", origin=SourceOrigin.CONFIG.value, **put)
+    assert seen.id in catalog.list_followed(ctx_u2)

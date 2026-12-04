@@ -1569,7 +1569,9 @@ flowchart LR
     unique constraint was replaced with two partial unique indexes: `(type, key) WHERE user_id IS NULL`
     (catalog tasks) and `(type, key, user_id) WHERE user_id IS NOT NULL` (per-user tasks).
     Existing SQLite databases rebuild the `task` table on start when the old constraint is present.
-  - Migration backfill: active users follow approved catalog sources. SQLite backfill is gated
+  - Who follows what: only watched sources (approved, origin `config` or `suggestion`;
+    `WATCHED_SQL` / `is_watched` in `models.py`). `seen` sources are history and are never
+    followed. Migration backfill: active users follow watched sources. SQLite backfill is gated
     behind `schema:user_sources_backfilled` so it runs once and preserves user unfollows.
   - Row-level security: enabled on `user_sources` and `task` for `<database>_app` role
     (`user_id = current_setting('app.user_id', true)`). Table owner/login role used by background
@@ -1579,8 +1581,9 @@ flowchart LR
     provides idempotency (replaces `do_nothing`).
   - `TaskRecord.user_id` populated on `claim()`.
   - Source follow methods on `Repo` and `services.catalog`: `follow`, `unfollow`, `list_followed`.
-  - Auto-follow hooks: `put_catalog_source` triggers auto-follow on transition to approved using
-    the root connection directly (removing public `unscoped()`), respecting existing unfollows on re-sync.
+  - Auto-follow hooks: `put_catalog_source` triggers auto-follow when a source becomes watched
+    (approved, or a seen source added to config) using the root connection directly, respecting
+    existing unfollows on re-sync.
     `Repo.create_user_with_follows` atomically creates the user and auto-follows on sign-up in a single transaction.
 
 ### PR 9: `saas/api-write`

@@ -60,13 +60,14 @@ def upgrade() -> None:
         sqlite_where=sa.text("user_id IS NOT NULL"),
     )
 
-    # 3. Backfill: every active user follows every approved catalog source
+    # 3. Backfill: every active user follows every watched source (approved, not just seen)
     op.execute(
         "INSERT INTO user_sources (user_id, source_id, followed_at) "
         "SELECT u.id, s.id, now() "
         "FROM users u "
         "CROSS JOIN source s "
-        "WHERE s.approval = 'approved' AND u.deleted_at IS NULL "
+        "WHERE s.approval = 'approved' AND s.origin IN ('config', 'suggestion') "
+        "AND u.deleted_at IS NULL "
         "ON CONFLICT DO NOTHING"
     )
 

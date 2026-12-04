@@ -7,7 +7,7 @@ Follow and unfollow, which source each person wants, is the next PR.
 from __future__ import annotations
 
 from jobradar.catalog import parse_suggestion, sync_config
-from jobradar.db.models import Role, Source, SourceApproval, SourceOrigin
+from jobradar.db.models import Role, Source, SourceApproval, SourceOrigin, is_watched
 from jobradar.services.context import Ctx
 from jobradar.services.errors import NotFound, Refused
 
@@ -68,12 +68,12 @@ def review(ctx: Ctx, source_id: int, decision: str) -> Source:
 
 
 def follow(ctx: Ctx, source_id: int) -> None:
-    """Follow an approved catalog source."""
+    """Follow an approved source on the watch list (seen ones are only history)."""
     src = ctx.repo.get_source(source_id)
     if src is None:
         raise NotFound("No source with that id.")
-    if src.approval != SourceApproval.APPROVED.value:
-        raise Refused("Only approved sources can be followed.")
+    if not is_watched(src.approval, src.origin):
+        raise Refused("Only approved sources that JobRadar reads can be followed.")
     ctx.repo.follow_source(source_id)
 
 
