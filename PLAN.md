@@ -456,6 +456,21 @@ Config: `web: {enabled: true, host: 127.0.0.1, port: 8080}`. Dependencies `fasta
 
 ---
 
+## Easy onboarding (before v1.0)
+
+Detailed plan: [docs/plans/easy-onboarding.md](docs/plans/easy-onboarding.md). Goal: a new user
+reaches scored jobs in under 15 minutes with a Gemini key and a resume PDF, without editing YAML.
+
+- [ ] Defaults that work with nothing set up: Telegram and email forwarding off unless set; missing keys skip a source instead of failing
+- [ ] `jobradar profile import resume.pdf`: basics pulled locally (never sent), one writer-model call, schema and grounding checks in code, unsupported facts dropped
+- [ ] `jobradar init` asks about 6 questions (key, resume, roles, year, degree, locations) and writes short config files; add-ons optional; `--yes` for scripts
+- [ ] Starter company boards per role, added by `init` and `jobradar boards starter <role>`
+- [ ] `jobradar doctor`: one line per check, each with its fix; non-zero exit when broken
+- [ ] Dashboard `/setup` (first run) and `/profile` (edit profile.yaml as a form)
+- [ ] README quick start in four steps; `docs/COMMANDS.md`; fresh-machine timed test
+
+---
+
 ## v1.0 Public open-source launch — week 8
 
 - [ ] `Dockerfile`: Python + Tectonic + Tesseract (+ Playwright Chromium or a separate `browser` service); pre-warm Tectonic packages for `classic`/`modern`

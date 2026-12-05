@@ -38,6 +38,7 @@ JobRadar never applies for the user. The user reviews and submits every applicat
 | v0.5 Dashboard | Today, Applications board, All jobs (full-text search), Skills (what jobs really want), Digest, job pages with resumes; interviews by source; phone via Tailscale; Notion and Telegram optional | done (PRs #68-#93) |
 | Matching with Jev | TypeSafe's Jev answers match questions with calibrated confidence, beside Gemini first | **next**, waiting for the owner's TypeSafe key |
 | Resume review panel | designed, see section 7 | planned |
+| Easy onboarding | resume import, guided `init`, `doctor`, setup page; see section 7 | planned |
 | v1.0 Public release | Docker image, PyPI `jobradar-agent`, setup guide, WhatsApp experimental | planned |
 
 Open decision: after a week of using the dashboard (around 2026-10-29) the owner decides whether
@@ -162,7 +163,10 @@ Everything runs as tasks on a durable SQLite-backed queue (`queue/`), so a resta
 3. **Notion decision** around 2026-10-29.
 4. **More sources**: SuccessFactors readers starting with Wipro's sitemap; finding a company's
    boards from its name.
-5. **v1.0**: Docker image, PyPI release, a setup guide that gets a new user running in under 15
+5. **Easy onboarding** (planned, `docs/plans/easy-onboarding.md`): resume PDF to `profile.yaml`,
+   a question-based `init`, defaults that need only a Gemini key, starter boards, `doctor`, and
+   setup and profile pages on the dashboard.
+6. **v1.0**: Docker image, PyPI release, a setup guide that gets a new user running in under 15
    minutes; WhatsApp as an experimental source.
 
 ## 8. Working with the owner
