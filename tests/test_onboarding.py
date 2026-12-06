@@ -287,7 +287,7 @@ async def test_a_new_user_gets_starter_boards_and_freehire(tmp_path: Path) -> No
     names = {ref.name for ref in cfg.sources.boards.companies}
     assert "Sarvam AI" in names and "Meesho" in names
     assert cfg.sources.freehire.enabled
-    assert cfg.sources.freehire.categories == []  # ML has no freehire category: search all
+    assert cfg.sources.freehire.categories == []  # every category: matching decides what fits
     assert any(q.startswith("Watch ") for q in ask.asked)
 
 

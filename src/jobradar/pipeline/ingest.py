@@ -44,6 +44,7 @@ def make_emit(repo: Repo, queue: TaskQueue, on_enqueue: Callable[[], None] = lam
             msg.text,
             msg.urls,
             msg.media_path,
+            quiet=msg.quiet,
         )
         if created:
             queue.enqueue(PROCESS_MESSAGE, str(raw_id))
@@ -95,6 +96,8 @@ class Ingest:
                 continue
             if created:
                 log.info("new job", extra={"job_id": job_id[:10], "url": url})
+                if raw.quiet:  # a board's first read: shown on the dashboard, never emailed
+                    self.repo.mute_alert(job_id, "first_read")
                 if self.extract:
                     self.queue.enqueue(FETCH, job_id, priority=FRESH)
             elif seen_here_first:

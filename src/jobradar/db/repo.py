@@ -190,6 +190,7 @@ class Repo:
         text_: str | None = None,
         urls: list[str] | None = None,
         media_path: str | None = None,
+        quiet: bool = False,
     ) -> tuple[int, bool]:
         """Store a message before any processing. Returns (id, created); duplicates are no-ops."""
         with self._tx() as c:
@@ -197,13 +198,14 @@ class Repo:
                 text(
                     "INSERT INTO raw_message "
                     "(source_id, message_id, text, urls_json, media_path, posted_at, received_at,"
-                    " processed) "
-                    "VALUES (:sid, :mid, :text, :urls, :media, :posted, :now, 0) "
+                    " processed, quiet) "
+                    "VALUES (:sid, :mid, :text, :urls, :media, :posted, :now, 0, :quiet) "
                     "ON CONFLICT (source_id, message_id) DO NOTHING RETURNING id"
                 ),
                 {
                     "sid": source_id,
                     "mid": message_id,
+                    "quiet": quiet or None,
                     "text": text_,
                     "urls": json.dumps(urls or []),
                     "media": media_path,
@@ -841,6 +843,17 @@ class Repo:
             s.commit()
 
     # ---- alerts -------------------------------------------------------------------------------
+
+    def mute_alert(self, job_id: str, why: str) -> None:
+        """Make sure this job is never emailed: it takes up its one alert, unsent."""
+        with self._tx() as c:
+            c.execute(
+                text(
+                    "INSERT INTO alert (job_id, queued_at, outcome) VALUES (:job, :now, :why) "
+                    "ON CONFLICT (job_id) DO NOTHING"
+                ),
+                {"job": job_id, "now": self._now(), "why": why},
+            )
 
     def queue_alert(self, job_id: str) -> bool:
         """Record that this job deserves an alert. False if it ever had one."""

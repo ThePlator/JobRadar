@@ -73,6 +73,7 @@ class RawMessage(SQLModel, table=True):
     posted_at: str
     received_at: str
     processed: bool = False
+    quiet: bool | None = None  # a board's first read: the jobs it makes are never emailed
 
 
 class Job(SQLModel, table=True):

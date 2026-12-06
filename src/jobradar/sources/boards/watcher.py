@@ -5,7 +5,8 @@ due (every `sources.boards.every_minutes`, spread out per board). One check:
 
 1. reads the board; a 404 counts towards "gone" (3 in a row: retry after 30 days), any
    other error leaves everything as it was until the next round;
-2. the **first** good check only records what is there: no alerts for old postings;
+2. the **first** good check records what is there, and passes on only its newest postings
+   from the last week that pass the filters, quietly: shown, never emailed (first_read.py);
 3. later checks compare with the last list: new postings that pass the filters become a
    labelled post from "Greenhouse · Stripe" and go through ingest like a Telegram post;
    postings that vanished close their job if it is still untouched in your Inbox;
@@ -30,6 +31,7 @@ from jobradar.pipeline.links import canonicalise
 from jobradar.pipeline.task_types import BOARD_CHECK, BOARDS_TICK, NOTION_UPSERT
 from jobradar.queue.tasks import TaskQueue
 from jobradar.sources.base import Emit, IncomingMessage
+from jobradar.sources.boards import first_read
 from jobradar.sources.boards.base import BoardGone, BoardPosting, BoardUnavailable, Partial
 from jobradar.sources.boards.filters import why_skipped
 from jobradar.sources.boards.readers import READERS
@@ -180,8 +182,20 @@ class BoardWatcher:
         if seen is None:
             if postings:
                 board.latest_json = latest(postings, now)
-            log.info("board baseline: existing postings recorded, no alerts",
-                     extra={"board": ref.key, "postings": len(current)})  # fmt: skip
+            # A read too big to trust (see TOO_BIG) passes nothing on here either.
+            trusted = postings if complete or ref.ats in NEWEST_FIRST else []
+            recent = sorted(
+                (p for p in trusted if p.posted_at and p.posted_at >= now - first_read.WITHIN
+                 and why_skipped(p.title, p.location, p.level) is None),
+                key=lambda p: p.posted_at or now, reverse=True,
+            )  # fmt: skip
+            recent = recent[: first_read.allowance(self.repo, now, len(recent))]
+            for posting in recent:
+                await self.emit(self._message(ref, posting, now, quiet=True))
+            log.info("board first read: listed postings recorded; the newest that fit you are "
+                     "shown, not emailed",
+                     extra={"board": ref.key, "postings": len(current),
+                            "shown": len(recent)})  # fmt: skip
         elif seen and not current:
             # From some postings to none at once is far more often a glitch than a company
             # closing every opening: keep the old list.
@@ -211,17 +225,7 @@ class BoardWatcher:
                             extra={"board": ref.key, "new": len(passed)})  # fmt: skip
                 passed = passed[:MAX_NEW_PER_CHECK]
             for posting in passed:
-                await self.emit(
-                    IncomingMessage(
-                        platform=Platform.BOARD,
-                        chat_id=ref.key,
-                        chat_title=ref.label,
-                        message_id=posting.id,
-                        text=post_text(ref, posting),
-                        urls=[posting.url],
-                        posted_at=posting.posted_at or now,
-                    )
-                )
+                await self.emit(self._message(ref, posting, now))
             vanished = [url for pid, url in seen.items() if pid not in current] if complete else []
             closed = [await self._close(url) for url in vanished]
             board.new_total += len(passed)
@@ -240,6 +244,20 @@ class BoardWatcher:
         board.seen_json = json.dumps(current)
         board.jobs_on_board = len(postings)
         self.repo.save_board(board)
+
+    @staticmethod
+    def _message(ref: BoardRef, posting: BoardPosting, now: datetime,
+                 quiet: bool = False) -> IncomingMessage:  # fmt: skip
+        return IncomingMessage(
+            platform=Platform.BOARD,
+            chat_id=ref.key,
+            chat_title=ref.label,
+            message_id=posting.id,
+            text=post_text(ref, posting),
+            urls=[posting.url],
+            posted_at=posting.posted_at or now,
+            quiet=quiet,
+        )
 
     async def _close(self, url: str) -> bool:
         """Hide the job for a posting that left its board, if you haven't touched it."""

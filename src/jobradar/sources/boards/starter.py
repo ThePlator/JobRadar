@@ -28,8 +28,6 @@ _ROLE_WORDS = [
     (r"mobile|android|\bios\b|flutter|react native", "mobile"),
     (r"\bqa\b|\btest|quality|\bsdet\b", "qa"),
 ]
-# freehire.me categories known to exist (config.example.yaml); other roles search everything.
-FREEHIRE = {"backend": "backend", "fullstack": "fullstack", "data": "data_engineering"}
 
 
 @dataclass(frozen=True)
@@ -66,15 +64,6 @@ def for_roles(roles: list[str]) -> list[StarterBoard]:
     """The starter boards for any of these roles, in file order."""
     keys = {role_key(r) for r in roles} or {"software"}
     return [b for b in load() if keys & set(b.roles)]
-
-
-def freehire_categories(roles: list[str]) -> list[str]:
-    """freehire categories for the roles; empty (search every category) when any role has
-    no known category, so nothing the user wants is filtered out."""
-    keys = {role_key(r) for r in roles}
-    if not keys or not keys <= FREEHIRE.keys():
-        return []
-    return sorted(FREEHIRE[k] for k in keys)
 
 
 def ensure_boards_section(text: str) -> str:

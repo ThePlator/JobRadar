@@ -255,6 +255,7 @@ async def test_unseen_old_workday_postings_are_not_new(
     route = respx.post(API)
     route.mock(side_effect=answer([wd_job(1)]))
     await w.check_board(NVIDIA)
+    inbox.got.clear()  # the first read's quiet postings (first_read.py)
     relisted = wd_job(2, posted="30+ Days Ago")
     fresh = wd_job(3, "Software Engineer, New Grad")
     route.mock(side_effect=answer([wd_job(1), relisted, fresh]))
@@ -272,6 +273,7 @@ async def test_at_most_ten_new_postings_per_read(
     route = respx.post(API)
     route.mock(side_effect=answer([wd_job(1)]))
     await w.check_board(NVIDIA)
+    inbox.got.clear()  # the first read's quiet postings (first_read.py)
     route.mock(side_effect=answer([wd_job(n) for n in range(1, 16)]))
     await w.check_board(NVIDIA)
     assert len(inbox.got) == 10
