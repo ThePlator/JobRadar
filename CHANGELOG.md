@@ -189,6 +189,7 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 - The default extraction model is `gemini/gemini-flash-lite-latest`.
 
 ### Fixed
+- JobRadar now reads only its own `.env`. The AI library it uses was also loading the nearest `.env` it could find, so a copy of JobRadar in another folder (such as the dashboard preview sandbox) quietly used the keys from your main setup. Set `LITELLM_MODE` yourself if you ever need the old behaviour.
 - Security: pypdf 6.21.2 (three ways a malformed PDF could make reading it take very long) and virtualenv 21.14.13 (twelve issues in the developer tools behind `pre-commit`; the app itself doesn't use it). filelock stays at 3.32.7: the fixed 4.x needs a newer litellm, and JobRadar doesn't use the affected `ReadWriteLock` or Windows soft locks.
 - Security: certifi (the list of certificate authorities JobRadar trusts for HTTPS) is updated to 2026.10.23. Older versions trusted emSign roots whose intermediate keys were stolen, so someone on your network could have faked a site JobRadar talks to, such as Gemini or Notion ([GHSA-6q48-6c7w-9gw2](https://github.com/advisories/GHSA-6q48-6c7w-9gw2)).
 - `jobradar run` stopped right after starting when `sources.telegram.enabled` was false: the switched-off source finished at once and ended the run.
