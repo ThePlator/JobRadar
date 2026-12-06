@@ -59,15 +59,6 @@ def test_for_roles_unions_the_roles() -> None:
     assert len(starter.for_roles([])) == len(starter.load())  # no roles: every board
 
 
-def test_freehire_categories_only_narrow_when_every_role_has_one() -> None:
-    assert starter.freehire_categories(["Backend Engineer", "Data Engineer"]) == [
-        "backend",
-        "data_engineering",
-    ]
-    assert starter.freehire_categories(["Backend Engineer", "QA Engineer"]) == []  # all
-    assert starter.freehire_categories([]) == []
-
-
 def test_adding_to_a_config_without_sources(tmp_path: Path) -> None:
     boards = starter.for_roles(["ml"])
     text, added, already = starter.add_starters("llm:\n  daily_budget_inr: 5\n", boards)

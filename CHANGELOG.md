@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**Jobs on the first run**
+- A new setup now shows jobs within minutes instead of waiting for companies to post new ones. A board's first read used to only note what it listed. It now also brings in its newest postings from the last week that fit your filters (at most 30 a board and 300 a day across all boards, to stay within the free Gemini quota). They're matched and shown on the dashboard, but never emailed: alerts stay for postings that appear later. freehire's search does the same.
+- `jobradar init` no longer narrows freehire's search to categories like "backend": those are narrow (19 of today's 1,088 India junior postings), and JobRadar's own matching already decides which roles fit you.
+
 **Setup and Profile pages on the dashboard**
 - **Profile** (a new tab, `g` then `p`): edit `profile.yaml` as a form instead of YAML. Change or add bullets and their tags, add an internship or project, keep one off your resumes, or remove it. Saving keeps a dated copy of the old file, keeps everything the form doesn't show (such as your form answers), and won't save while something is missing, such as your name.
 - **Setup**: on first run, with no profile yet, the dashboard opens here instead of Today. Give it your resume and it makes your profile (your name, email and phone stay on this computer, and the file isn't kept), then pick your roles, graduation year, degree, cities and the starter company boards. It says which `.env` line to add for your AI key instead of asking for keys on the page.

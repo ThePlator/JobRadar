@@ -88,7 +88,9 @@ async def test_baseline_then_new_postings(repo: Repo, queue: TaskQueue, clock: F
     w = watcher(repo, queue, clock, inbox)
     route = respx.get(API)
     route.respond(json=page([fh_job(1), fh_job(2)]))
-    assert await w.check() == 0  # first look: record, don't alert about old postings
+    assert await w.check() == 0  # first look: nothing new...
+    assert [(m.message_id, m.quiet) for m in inbox.got] == [("job-1", True), ("job-2", True)]
+    inbox.got.clear()  # ...but what's listed and fits comes in quietly (shown, never emailed)
 
     route.respond(json=page([
         fh_job(3),  # new, passes

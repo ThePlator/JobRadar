@@ -34,6 +34,7 @@ from jobradar.db.repo import Repo, TaskRecord
 from jobradar.pipeline.task_types import FREEHIRE_CHECK
 from jobradar.queue.tasks import TaskQueue
 from jobradar.sources.base import Emit, IncomingMessage
+from jobradar.sources.boards import first_read
 from jobradar.sources.boards.base import BoardUnavailable, parse_time
 from jobradar.sources.boards.filters import why_skipped
 
@@ -177,8 +178,16 @@ class FreehireWatcher:
         board.last_error, board.last_ok = None, to_iso(now)
         passed: list[dict[str, Any]] = []
         if seen is None:
-            log.info("freehire baseline: existing postings recorded, no alerts",
-                     extra={"postings": len(current)})  # fmt: skip
+            # Newest first, already India and junior: the ones that pass, quietly (no email).
+            fits = [j for j in jobs if why_not(j) is None]
+            fits = fits[: first_read.allowance(self.repo, now, len(fits))]
+            for job in fits:
+                await self.emit(self._message(job, now, quiet=True))
+            log.info(
+                "freehire first read: postings recorded; the newest that fit you are "
+                "shown, not emailed",
+                extra={"postings": len(current), "shown": len(fits)},
+            )
         else:
             fresh = [j for j in jobs if self._id(j) not in seen]
             for job in fresh:
@@ -212,7 +221,7 @@ class FreehireWatcher:
     def _id(job: dict[str, Any]) -> str:
         return str(job.get("public_slug") or job.get("external_id") or job.get("url"))
 
-    def _message(self, job: dict[str, Any], now: datetime) -> IncomingMessage:
+    def _message(self, job: dict[str, Any], now: datetime, quiet: bool = False) -> IncomingMessage:
         source = str(job.get("source") or "freehire")
         return IncomingMessage(
             platform=Platform.BOARD,
@@ -223,6 +232,7 @@ class FreehireWatcher:
             urls=[str(job["url"])],
             # When freehire first saw it: a source's own date can be restated on every crawl.
             posted_at=parse_time(job.get("created_at")) or now,
+            quiet=quiet,
         )
 
     @staticmethod

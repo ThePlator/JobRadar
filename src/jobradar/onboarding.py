@@ -212,9 +212,9 @@ def apply_answers(raw: dict[str, Any], a: Answers) -> dict[str, Any]:
     if a.notion is not None:
         put("notion.enabled", a.notion, now.notion.enabled)
     if a.starter_boards:
+        # Every category: freehire's own are narrow (India junior postings in 2 days: 1,088
+        # in all, 19 for backend and full stack), and matching already decides what fits.
         put("sources.freehire.enabled", True, now.sources.freehire.enabled)
-        put("sources.freehire.categories", starter.freehire_categories(a.roles),
-            now.sources.freehire.categories)  # fmt: skip
     return new
 
 

@@ -142,7 +142,9 @@ async def test_baseline_then_new_postings_then_closed(
     route = respx.get(GH)
     route.respond(json={"jobs": [gh_job(1, "Software Engineer"), gh_job(2, "Staff Engineer")]})
     await w.check_board(STRIPE)
-    assert inbox.got == []  # first look: record, don't alert about old postings
+    # First look: the recent ones that fit come in quietly (shown, never emailed).
+    assert [(m.message_id, m.quiet) for m in inbox.got] == [("1", True)]  # 2 is too senior
+    inbox.got.clear()
 
     route.respond(json={"jobs": [
         gh_job(1, "Software Engineer"),

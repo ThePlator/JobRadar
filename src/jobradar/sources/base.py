@@ -20,6 +20,8 @@ class IncomingMessage(BaseModel):
     urls: list[str] = Field(default_factory=list)
     media_path: str | None = None
     posted_at: datetime
+    # Matched and shown, never emailed: a board's first read of postings already listed.
+    quiet: bool = False
 
 
 Emit = Callable[[IncomingMessage], Awaitable[None]]
