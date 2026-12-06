@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import io
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -90,29 +91,39 @@ class ProfileDraft(BaseModel):
 # ---- reading and redacting --------------------------------------------------------------
 
 
+MAX_BYTES = 5 * 1024 * 1024
+
+
 def read_resume(path: Path) -> str:
     """The resume's text. Raises ImportFailed for a missing, unsupported or image-only file."""
     if not path.is_file():
         raise ImportFailed(f"{path} not found.")
-    suffix = path.suffix.lower()
+    return resume_text(path.name, path.read_bytes())
+
+
+def resume_text(name: str, data: bytes) -> str:
+    """The text of a resume file's bytes (read in memory, never saved). Raises ImportFailed."""
+    suffix = Path(name).suffix.lower()
     if suffix not in SUFFIXES:
-        raise ImportFailed(
-            f"{path.name}: use a PDF, .txt or .md file (save a Word file as PDF first)."
-        )
+        raise ImportFailed(f"{name}: use a PDF, .txt or .md file (save a Word file as PDF first).")
+    if len(data) > MAX_BYTES:
+        raise ImportFailed(f"{name} is over 5 MB; a resume PDF is usually under 1 MB.")
     if suffix in TEXT_SUFFIXES:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = data.decode("utf-8", errors="replace")
     else:
         from pypdf import PdfReader
         from pypdf.errors import PdfReadError
 
+        if not data.startswith(b"%PDF"):
+            raise ImportFailed(f"{name} isn't a PDF file.")
         try:
-            reader = PdfReader(path)
+            reader = PdfReader(io.BytesIO(data))
             text = "\n".join(page.extract_text() or "" for page in reader.pages)
         except (PdfReadError, OSError, ValueError) as e:
-            raise ImportFailed(f"{path.name} could not be read as a PDF: {e}") from None
+            raise ImportFailed(f"{name} could not be read as a PDF: {e}") from None
     if len(text.split()) < 30:
         raise ImportFailed(
-            f"{path.name} has almost no text (a scanned image?). Export your resume as a text "
+            f"{name} has almost no text (a scanned image?). Export your resume as a text "
             "PDF from Word or Google Docs, or save it as .txt, and try again."
         )
     return text
@@ -325,7 +336,11 @@ def ground(draft: ProfileDraft, basics: Basics, source: str) -> Imported:
 
 async def import_resume(path: Path, llm: LLM, model: str) -> Imported:
     """Read, redact, ask the model once, check the answer. Raises ImportFailed."""
-    text = read_resume(path)
+    return await import_text(read_resume(path), llm, model)
+
+
+async def import_text(text: str, llm: LLM, model: str) -> Imported:
+    """The profile a resume's text supports (see the module notes). Raises ImportFailed."""
     basics, redacted = split_basics(text)
     try:
         draft = await llm.structured(

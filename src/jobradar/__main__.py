@@ -13,7 +13,7 @@ from typing import Annotated, Any
 import typer
 
 from jobradar import __version__, logs
-from jobradar.config import ConfigError, Settings, load_settings
+from jobradar.config import ConfigError, Settings, config_path, load_settings
 
 app = typer.Typer(
     name="jobradar",
@@ -22,7 +22,7 @@ app = typer.Typer(
     add_completion=False,
 )
 
-CONFIG_PATH = Path(os.environ.get("JOBRADAR_CONFIG", "config/config.yaml"))
+CONFIG_PATH = config_path()
 
 
 def _not_implemented(release: str) -> None:

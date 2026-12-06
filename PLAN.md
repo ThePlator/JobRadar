@@ -466,7 +466,7 @@ reaches scored jobs in under 15 minutes with a Gemini key and a resume PDF, with
 - [x] `jobradar init` asks about 6 questions (key, resume, roles, year, degree, locations) and writes short config files; add-ons optional; `--yes` for scripts
 - [x] Starter company boards per role, added by `init` and `jobradar boards starter <role>`
 - [x] `jobradar doctor`: one line per check, each with its fix; non-zero exit when broken
-- [ ] Dashboard `/setup` (first run) and `/profile` (edit profile.yaml as a form)
+- [x] Dashboard `/setup` (first run) and `/profile` (edit profile.yaml as a form)
 - [ ] README quick start in four steps; `docs/COMMANDS.md`; fresh-machine timed test
 
 ---

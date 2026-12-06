@@ -388,26 +388,22 @@ def _save_config(paths: Paths, ask: Asker, raw: dict[str, Any], new: dict[str, A
     except ValidationError as e:
         ask.say(f"✗ config.yaml not changed, an answer isn't valid: {e.errors()[0]['msg']}")
         return False
-    body = yaml.safe_dump(new, sort_keys=False, allow_unicode=True, width=100)
     if not paths.config.is_file():
-        paths.config.parent.mkdir(parents=True, exist_ok=True)
-        paths.config.write_text(CONFIG_HEADER + body, encoding="utf-8")
+        write_config(paths.config, new)
         ask.say(f"+ wrote {paths.config}")
         return True
     if new == raw:
         ask.say(f"✓ {paths.config} already has these answers")
         return True
-    backup = paths.config.with_name(f"{paths.config.name}.bak-{_stamp()}")
     if not yes and not ask.confirm(
         f"Save the changes to {paths.config}? Its comments aren't kept; the old file is "
-        f"copied to {backup.name}",
+        "kept as a dated .bak copy",
         True,
     ):
         ask.say("config.yaml not changed.")
         return False
-    shutil.copyfile(paths.config, backup)
-    paths.config.write_text(CONFIG_HEADER + body, encoding="utf-8")
-    ask.say(f"✓ saved {paths.config} (old one: {backup.name})")
+    backup = write_config(paths.config, new)
+    ask.say(f"✓ saved {paths.config} (old one: {backup})")
     return True
 
 
@@ -430,27 +426,39 @@ async def guided_setup(
         await _add_ons(paths, ask, hooks, a, raw)
     saved = _save_config(paths, ask, raw, apply_answers(raw, a), yes)
     if saved and a.starter_boards:
-        _add_boards(paths.config, ask, a.roles)
+        ask.say(add_starter_boards(paths.config, a.roles))
     if paths.profile.is_file() and set_roles(paths.profile, a.roles):
         ask.say(f"✓ target roles saved in {paths.profile}")
     return a
 
 
-def _add_boards(config: Path, ask: Asker, roles: list[str]) -> None:
+def add_starter_boards(config: Path, roles: list[str]) -> str:
+    """Add the starter boards for these roles to config.yaml; what happened, for the user."""
     text = config.read_text(encoding="utf-8")
     try:
         new, added, _ = starter.add_starters(text, starter.for_roles(roles))
     except EditError as e:
-        ask.say(f"! Starter boards not added: {e}. `jobradar boards starter` tries again.")
-        return
+        return f"! Starter boards not added: {e}. `jobradar boards starter` tries again."
     try:
         AppConfig.model_validate(yaml.safe_load(new))
     except ValidationError as e:
-        ask.say(f"! Starter boards not added: {e.errors()[0]['msg']}")
-        return
-    if added:
-        config.write_text(new, encoding="utf-8")
-        ask.say(f"✓ watching {len(added)} company boards (`jobradar boards` lists them)")
+        return f"! Starter boards not added: {e.errors()[0]['msg']}"
+    if not added:
+        return "✓ you already watch the starter boards for these roles"
+    config.write_text(new, encoding="utf-8")
+    return f"✓ watching {len(added)} company boards (`jobradar boards` lists them)"
+
+
+def write_config(path: Path, new: dict[str, Any]) -> str | None:
+    """Write config.yaml (the old one copied to a dated .bak first); the copy's name."""
+    body = CONFIG_HEADER + yaml.safe_dump(new, sort_keys=False, allow_unicode=True, width=100)
+    backup = None
+    if path.is_file():
+        backup = path.with_name(f"{path.name}.bak-{_stamp()}")
+        shutil.copyfile(path, backup)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    return backup.name if backup else None
 
 
 def _carry(before: Answers, after: Answers) -> Answers:

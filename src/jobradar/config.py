@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -23,6 +24,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from jobradar.pipeline import oracle
 
 DEFAULT_CONFIG_PATH = Path("config/config.yaml")
+
+
+def config_path() -> Path:
+    """config.yaml's path: $JOBRADAR_CONFIG, or config/config.yaml."""
+    return Path(os.environ.get("JOBRADAR_CONFIG", DEFAULT_CONFIG_PATH))
+
+
 DEFAULT_ENV_FILE = Path(".env")
 
 Percent = Annotated[int, Field(ge=0, le=100)]

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Setup · JobRadar{% endblock %}
+{% block main_class %}form-page{% endblock %}
+{% block main %}
+<header class="form-head">
+  <h1>Set up JobRadar</h1>
+  <p class="lede">Two steps: your resume, then what you're looking for. You can change both any time here or with <code>jobradar init</code>.</p>
+</header>
+
+{% if msg %}<p class="notice{{ ' good' if not msg.startswith('!') }}" role="status">{{ msg.lstrip('! ') }}</p>{% endif %}
+{% for name, where in s.missing_keys %}
+<p class="notice">Add your AI key first: put <code>{{ name }}=&lt;your key&gt;</code> in the <code>.env</code> file (get one at <a href="{{ where }}" rel="noreferrer">{{ where }}</a>), then restart <code>jobradar run</code>. Keys never go into this page.</p>
+{% endfor %}
+
+<section class="panel step" aria-labelledby="step-resume">
+  <p class="step-no">1</p>
+  <div class="step-body">
+    <h2 id="step-resume">Your resume</h2>
+    {% if s.has_profile %}
+    <p>Your profile is ready. Every resume JobRadar builds uses only the facts in it.</p>
+    <p><a class="btn" href="/profile">Check your profile</a></p>
+    {% else %}
+    <p>JobRadar reads it once to make your profile, so you don't type it in. Your name, email, phone and links stay on this computer; the rest goes to the AI in one call. Anything the AI adds that your resume doesn't say is left out.</p>
+    <form class="upload" data-resume-upload>
+      <label class="file"><span>PDF, .txt or .md, up to 5 MB</span><input type="file" name="resume" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" required></label>
+      <button class="btn" type="submit" data-upload-button>Read my resume</button>
+    </form>
+    <p class="upload-status" data-upload-status role="status" aria-live="polite" hidden></p>
+    <div class="upload-result" data-upload-result hidden>
+      <p class="faint" data-upload-dropped-label hidden>Left out, because your resume doesn't say it:</p>
+      <ul class="dropped" data-upload-dropped></ul>
+      <p><a class="btn" href="/profile">Check your profile</a></p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel step" id="prefs" aria-labelledby="step-prefs">
+  <p class="step-no">2</p>
+  <div class="step-body">
+    <h2 id="step-prefs">What you're looking for</h2>
+    <form method="post" action="/setup/preferences" class="fields">
+      <input type="hidden" name="token" value="{{ token }}">
+      <fieldset>
+        <legend>Roles</legend>
+        <div class="checks">
+          {% for role, on in s.roles %}<label class="check"><input type="checkbox" name="role" value="{{ role }}" {% if on %}checked{% endif %}><span>{{ role }}</span></label>{% endfor %}
+        </div>
+        <label class="field"><span>Other roles, comma separated</span><input type="text" name="other_roles" value="{{ s.other_roles }}" placeholder="Embedded Engineer"></label>
+      </fieldset>
+      <div class="field-row">
+        <label class="field narrow"><span>Graduation year</span><input type="number" name="year" min="1990" max="2100" value="{{ s.answers.graduation_year }}" required></label>
+        <label class="field"><span>Your degree (and others to accept)</span><input type="text" name="degrees" value="{{ s.answers.degrees|join(', ') }}" placeholder="B.Tech, BE"></label>
+      </div>
+      <label class="field"><span>Cities you'd work in, plus Remote (empty: anywhere)</span><input type="text" name="locations" value="{{ s.answers.locations|join(', ') }}" placeholder="Pune, Bengaluru, Remote"></label>
+      <label class="check wide"><input type="checkbox" name="branch_strict" value="1" {% if s.answers.branch_strict %}checked{% endif %}><span>Hide jobs open only to CSE/IT branches <span class="faint">(tick this if your branch is neither)</span></span></label>
+      <label class="check wide"><input type="checkbox" name="starter" value="1" {% if s.answers.starter_boards %}checked{% endif %}><span>Watch {{ s.starter_now }} company job boards that hire for these roles, plus freehire.me's search{% if s.watching %} <span class="faint">(you watch {{ s.watching }} boards; ones you have are skipped)</span>{% endif %}</span></label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Save</button>
+        <p class="faint">Saving rewrites config.yaml without its comments; the old file is kept as a dated copy. Restart <code>jobradar run</code> to use the changes.</p>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

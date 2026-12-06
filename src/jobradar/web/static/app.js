@@ -468,6 +468,40 @@
     });
     palette?.addEventListener("click", (e) => { if (e.target === palette) palette.close(); });
 
+    // ---- Setup: read a resume (sent as the raw body; the file is never saved) ----
+    const upload = document.querySelector("[data-resume-upload]");
+    if (upload) {
+      const status = document.querySelector("[data-upload-status]");
+      const say = (text, kind) => { status.hidden = false; status.textContent = text; status.className = `upload-status ${kind || ""}`; };
+      upload.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const file = upload.querySelector("input[type=file]").files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { say("That file is over 5 MB. A resume PDF is usually under 1 MB.", "bad"); return; }
+        const button = upload.querySelector("[data-upload-button]");
+        button.disabled = true;
+        say("Reading your resume… this takes up to a minute.");
+        try {
+          const res = await fetch("/setup/resume", {
+            method: "POST",
+            headers: { "X-JobRadar-Token": TOKEN, "X-Filename": encodeURIComponent(file.name), "Content-Type": "application/octet-stream" },
+            body: file,
+          });
+          const out = await res.json();
+          if (!out.ok) { say(out.message, "bad"); return; }
+          say(out.message, "good");
+          upload.hidden = true;
+          const list = document.querySelector("[data-upload-dropped]");
+          for (const line of out.dropped || []) { const li = document.createElement("li"); li.textContent = line; list.append(li); }
+          document.querySelector("[data-upload-dropped-label]").hidden = !(out.dropped || []).length;
+          document.querySelector("[data-upload-result]").hidden = false;
+        } catch {
+          say("JobRadar didn't answer. Is it still running?", "bad");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
     // ---- keys ----
     let g = false;
     document.addEventListener("keydown", (e) => {
@@ -475,7 +509,7 @@
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || palette?.open) return;
       if (g) {
         g = false;
-        const to = { t: "/", a: "/applications", j: "/jobs", s: "/skills", d: "/digest" }[e.key];
+        const to = { t: "/", a: "/applications", j: "/jobs", s: "/skills", d: "/digest", p: "/profile" }[e.key];
         if (to) { e.preventDefault(); window.location.href = to; }
         return;
       }
