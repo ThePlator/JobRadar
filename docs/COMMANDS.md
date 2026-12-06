@@ -25,6 +25,11 @@ uv run jobradar init
 Copies `config.example.yaml` → `config/config.yaml` and `profile.example.yaml` → `config/profile.yaml` if they don't exist yet, logs in to Telegram (a code arrives in your Telegram app; nothing is posted), and checks that your Notion database has the right columns. Put your Gemini key in `.env` first; every other key is optional (see `.env.example`).
 
 ```bash
+uv run jobradar profile import path/to/resume.pdf
+```
+Makes `config/profile.yaml` from your resume (a PDF, `.txt` or `.md`), so you don't type it in by hand. Your name, email, phone and links are read on your computer and never sent to the AI; the rest goes to Gemini in one call. Anything the AI returns that your resume doesn't say (a number, a skill, a company) is left out and listed. If you already have a profile it isn't touched: the import goes to `config/profile.imported.yaml` (or use `--force`). Check every line afterwards; `jobradar resume` shows it as a PDF. A scanned resume (an image) can't be read: export a text PDF from Word or Google Docs.
+
+```bash
 uv run jobradar chats
 ```
 Lists every Telegram chat your account can read, with the ids to paste into `sources.telegram.chats` in `config/config.yaml`.
@@ -86,6 +91,7 @@ On every start, JobRadar catches up on Telegram posts it missed, re-scores open 
 | `jobradar sources` | Each chat, board or page you applied from, and how many of those applications reached the next round |
 | `jobradar replies --check` | Read the inbox now for "I applied" / "Not interested" / "I followed up" button emails and update the jobs |
 | `jobradar followups` | Jobs you set to Applied: days without a reply and when a follow-up draft is due (`--now` emails the due ones) |
+| `jobradar profile import <file>` | Make `config/profile.yaml` from your resume (see [First-time setup](#first-time-setup)) |
 | `jobradar resume <job_id>` | *Not built yet (v0.3)*: rebuild a tailored resume |
 | `jobradar doctor` | *Not built yet*: check keys, tools and access |
 
