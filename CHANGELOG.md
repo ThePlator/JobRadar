@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**Guided setup**
+- `jobradar init` now walks you through setup instead of copying files for you to edit: your AI key (tried once, then saved), your profile from your resume, the roles you want, your graduation year, degree, whether to hide "CSE/IT only" jobs, and your cities. Email alerts, Telegram and Notion are optional extras: email sends a test first, and Telegram logs in and lets you pick channels from a list instead of pasting ids.
+- It writes a short `config.yaml` with only your answers. Run it again any time to change one: it shows your current answers, changes only what you change, asks before saving, and keeps the old file as `config.yaml.bak-<date>`. Your roles go in `profile.yaml` without touching anything else there. `--yes` takes every default without asking.
+
 **Profile from your resume**
 - `jobradar profile import resume.pdf` writes `config/profile.yaml` from your resume (PDF, `.txt` or `.md`), so setting up no longer means retyping it as YAML. Your name, email, phone and links are read on your computer and never sent to the AI; one Gemini call does the rest.
 - Nothing is invented: a bullet, skill, company, CGPA or year your resume doesn't state is left out, and the command lists what it left out and why. Em dashes are replaced, and every item gets its own id.
