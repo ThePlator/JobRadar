@@ -15,9 +15,9 @@ Every command you need to set up, run, watch, tune and develop JobRadar, with wh
 ## First-time setup
 
 ```bash
-uv sync
+uv sync --extra web
 ```
-Installs JobRadar and its dependencies into `.venv/`.
+Installs JobRadar, its dependencies and the dashboard into `.venv/`. [SETUP.md](SETUP.md) shows how to get each key before you start.
 
 ```bash
 uv run jobradar init
@@ -26,7 +26,7 @@ A short guided setup; press Enter to keep the value in [brackets]. It asks for:
 
 1. Your AI provider and key (Gemini's free tier, or Groq). The key is tried once and saved in `.env`.
 2. Your resume, to make `config/profile.yaml` from it (the same as `profile import` below). Leave it blank to start from the example profile.
-3. The roles you want (pick numbers or type your own), your graduation year, your degree, whether to hide "CSE/IT only" jobs, and the cities you'd work in. If you watch no company boards yet, it offers the starter boards for your roles (see `boards starter` below) and freehire.me's search, so jobs arrive in the first hour.
+3. The roles you want (pick numbers or type your own), your graduation year, your degree, whether to hide "CSE/IT only" jobs, and the cities you'd work in. If you watch no company boards yet, it offers the starter boards for your roles (see `boards starter` below) and freehire.me's search. A board's first read shows its newest postings from the last week that fit you (not emailed), so jobs appear within minutes of `jobradar run`.
 4. Optional extras, each "no" unless you already use it: email alerts (sends a test email, then turns off dry run), Telegram (logs in, then you pick the job channels from a list) and Notion (checks your database).
 
 It writes a short `config/config.yaml` with only your answers; every other setting keeps its default (see `config.example.yaml`). Run it again any time: it shows your current answers and changes only what you change. Before it rewrites an existing `config.yaml` it asks, and keeps the old file as `config.yaml.bak-<date>` (comments in that file aren't carried over). `--yes` takes every default without asking. At the end it runs `jobradar doctor --quick` and shows anything left to fix.

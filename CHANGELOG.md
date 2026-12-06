@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**A shorter start**
+- The README's quick start is four steps: install, `jobradar init`, `jobradar run`, open the dashboard. `docs/SETUP.md` shows how to get each key: Gemini (or Groq), a Gmail app password for email alerts, and Telegram's, plus resume PDFs and JavaScript pages.
+- `jobradar init`: a mistyped AI key now says "the key was refused: check that you copied all of it" instead of a page of error text, and the last line says to start JobRadar with `jobradar run`.
+
 **Jobs on the first run**
 - A new setup now shows jobs within minutes instead of waiting for companies to post new ones. A board's first read used to only note what it listed. It now also brings in its newest postings from the last week that fit your filters (at most 30 a board and 300 a day across all boards, to stay within the free Gemini quota). They're matched and shown on the dashboard, but never emailed: alerts stay for postings that appear later. freehire's search does the same.
 - `jobradar init` no longer narrows freehire's search to categories like "backend": those are narrow (19 of today's 1,088 India junior postings), and JobRadar's own matching already decides which roles fit you.

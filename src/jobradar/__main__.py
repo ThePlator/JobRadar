@@ -194,7 +194,7 @@ def init(
     _run(_guided(guided_setup(paths, _TyperAsker(), hooks, yes=yes)))
     typer.echo("\nChecking the setup (`jobradar doctor` runs this again any time):")
     _doctor(doc.Probes(), quick=True, exit_on_fail=False)
-    typer.echo("Then open http://127.0.0.1:8080")
+    typer.echo("Start it with `jobradar run`, then open http://127.0.0.1:8080")
 
 
 async def _guided(setup: Coroutine[Any, Any, Any]) -> None:

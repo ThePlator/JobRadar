@@ -97,31 +97,33 @@ Anything you write outside the agent-owned "JobRadar" toggle on a page is never 
 
 ## Quick start
 
-**You need:** Python 3.11+ and [uv](https://docs.astral.sh/uv/), a Gmail account (for alerts, with an app password), and a free [Gemini](https://aistudio.google.com/) or [Groq](https://console.groq.com/) API key. For resume PDFs, also [Tectonic](https://tectonic-typesetting.github.io/) or `texlive-latex-extra`.
+**You need:** Python 3.11+, [uv](https://docs.astral.sh/uv/), and a free [Gemini API key](https://aistudio.google.com/apikey) ([how to get one](docs/SETUP.md#1-an-ai-key-required)). Have your resume handy as a PDF.
+
+**1. Install**
 
 ```bash
-git clone https://github.com/ThePlator/JobRadar.git
+git clone https://github.com/ThePlator/JobRadar.git && cd JobRadar && uv sync --extra web
 ```
 
-```bash
-cd JobRadar && cp .env.example .env && uv sync --extra web
-```
-
-Then run the guided setup. It asks for your Gemini key (the only key you need to start), makes your profile from your resume (your name, email and phone never leave your computer), asks which roles, year, degree and cities you want, and offers email alerts, Telegram and Notion as extras:
+**2. Set up**
 
 ```bash
 uv run jobradar init
 ```
 
-Check `config/profile.yaml` (every line comes from your resume, but read it once), then start it:
+It asks for your Gemini key and tries it, then makes your profile from your resume (your name, email and phone never leave your computer). Then it asks which roles you want, your graduation year, degree and cities, and offers dozens of company job boards that hire for those roles. Email alerts, Telegram and Notion are optional extras you can say no to. Press Enter to accept a suggestion.
+
+**3. Start**
 
 ```bash
 uv run jobradar run
 ```
 
-Something not working? `uv run jobradar doctor` checks every part and says how to fix what's wrong.
+**4. Open http://127.0.0.1:8080.** Jobs show up within a few minutes, best matches first. Read your profile once on the **Profile** page: every resume is built only from what it says.
 
-Telegram, email and Notion are optional. Telegram and forwarded email start switched off (`sources.telegram.enabled: true` turns Telegram on), and a part whose keys are missing from `.env` is skipped with a note in the log saying which keys to add. Alerts start in **dry run**: they're saved to `data/alerts/` instead of sent, so you can check them for a few days before turning email on. To keep it running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart). A Docker image is planned for v1.0.
+Something not working? `uv run jobradar doctor` checks every part and says how to fix it. [docs/SETUP.md](docs/SETUP.md) shows how to get each key (Gemini, a Gmail app password for email alerts, Telegram), and how to make resume PDFs.
+
+Alerts start in **dry run**: they're saved to `data/alerts/` until email is set up, so nothing is sent by surprise. Jobs that were already listed when JobRadar first reads a board are shown but never emailed; alerts are for what's posted after. To keep JobRadar running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart). A Docker image is planned for v1.0.
 
 ## Configuration
 

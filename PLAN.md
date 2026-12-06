@@ -467,7 +467,7 @@ reaches scored jobs in under 15 minutes with a Gemini key and a resume PDF, with
 - [x] Starter company boards per role, added by `init` and `jobradar boards starter <role>`
 - [x] `jobradar doctor`: one line per check, each with its fix; non-zero exit when broken
 - [x] Dashboard `/setup` (first run) and `/profile` (edit profile.yaml as a form)
-- [ ] README quick start in four steps; `docs/COMMANDS.md`; fresh-machine timed test
+- [x] README quick start in four steps; `docs/COMMANDS.md`; `docs/SETUP.md`; fresh-machine timed test (automated run 2026-12-06; a new person following the README cold is still to do)
 
 ---
 

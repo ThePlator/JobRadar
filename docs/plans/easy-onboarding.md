@@ -1,6 +1,6 @@
 # Plan: easy onboarding
 
-Status: planned (2026-12-05). Not built yet. Checkboxes live in `PLAN.md` under "Easy onboarding".
+Status: built (issues #119-#125, 2026-12-06). Checkboxes live in `PLAN.md` under "Easy onboarding".
 
 ## Why
 
@@ -157,3 +157,27 @@ Exit code non-zero when something required is broken, so Docker health checks ca
 - `jobradar doctor` names every missing piece with its fix.
 - Tests cover the import (with fakes), the `init` answers to config mapping, starter boards
   parsing, doctor checks and the setup pages.
+
+## Fresh-machine run (2026-12-06)
+
+A clean clone of `main` in an empty folder, no `.env`, answers piped into `jobradar init`:
+
+| Step | Time |
+|---|---|
+| `git clone` | 2 s |
+| `uv sync --extra web`, empty uv cache | 44 s |
+| `jobradar init` (without the time to read and answer) | 12 s |
+| `jobradar run` to the first jobs on the dashboard | under 3 min: 73 jobs, 63 shown |
+
+What it found, and what changed because of it:
+
+- **No jobs at first.** Every board's first read only recorded what it listed, so the run sat at 0
+  jobs after 4 minutes. Now a first read also shows its newest postings from the last week that
+  fit the filters, never emailed, capped at 30 a board and 300 a day (Sameer's call).
+- **freehire's categories were too narrow.** `backend,fullstack` cut India junior postings from
+  1,088 to 19, so `init` now leaves them empty and matching decides.
+- **A mistyped key printed a page of LiteLLM text.** It now says the key was refused.
+- **Scores need the AI key.** Without one, jobs are listed but not scored: the no-key skills
+  matcher has no skills to read. That's why the key is step one.
+
+Still to do: someone new follows the README cold with their own Gemini key and resume, timed.
