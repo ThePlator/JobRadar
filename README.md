@@ -107,13 +107,13 @@ git clone https://github.com/ThePlator/JobRadar.git
 cd JobRadar && cp .env.example .env && uv sync --extra web
 ```
 
-Put your Gemini key in `.env` (the only key you need to start; see [Configuration](#configuration)), then run first-time setup. It copies the example configs into `config/`, logs in to Telegram (a code arrives in your Telegram app; nothing is posted) and checks your Notion database, skipping either one you switched off:
+Then run the guided setup. It asks for your Gemini key (the only key you need to start), makes your profile from your resume (your name, email and phone never leave your computer), asks which roles, year, degree and cities you want, and offers email alerts, Telegram and Notion as extras:
 
 ```bash
 uv run jobradar init
 ```
 
-Make your profile from your resume with `uv run jobradar profile import path/to/resume.pdf` (your name, email and phone never leave your computer), then check `config/profile.yaml` and edit `config/config.yaml`. `uv run jobradar chats` lists the Telegram chats you can read, with the ids to paste in. Then start it:
+Check `config/profile.yaml` (every line comes from your resume, but read it once), then start it:
 
 ```bash
 uv run jobradar run
@@ -183,7 +183,7 @@ Every command with examples, log reading, settings and fixes: [docs/COMMANDS.md]
 
 | Command | What it does |
 |---|---|
-| `jobradar init` | Copy example configs, Telegram login, Notion schema check (each only if on) |
+| `jobradar init` | Guided setup: AI key, profile from your resume, roles, year, degree, cities, optional email, Telegram and Notion |
 | `jobradar run` | Start sources, workers, scheduler and the dashboard |
 | `jobradar web` | Only the dashboard |
 | `jobradar chats` | List Telegram chats you can read, with ids |

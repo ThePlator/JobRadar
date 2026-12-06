@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import shutil
 import time
 from collections.abc import Coroutine
 from datetime import UTC, datetime, timedelta
@@ -24,11 +23,6 @@ app = typer.Typer(
 )
 
 CONFIG_PATH = Path(os.environ.get("JOBRADAR_CONFIG", "config/config.yaml"))
-EXAMPLES = {
-    Path("config.example.yaml"): CONFIG_PATH,
-    Path("profile.example.yaml"): CONFIG_PATH.parent / "profile.yaml",
-    Path(".env.example"): Path(".env"),
-}
 
 
 def _not_implemented(release: str) -> None:
@@ -74,43 +68,147 @@ def main(
     """JobRadar command-line interface."""
 
 
+class _TyperAsker:
+    def text(self, question: str, default: str = "") -> str:
+        return str(typer.prompt(question, default=default, show_default=bool(default)))
+
+    def secret(self, question: str) -> str:
+        return str(typer.prompt(question, default="", hide_input=True, show_default=False))
+
+    def confirm(self, question: str, default: bool) -> bool:
+        return typer.confirm(question, default=default)
+
+    def say(self, line: str) -> None:
+        color = {"✓": "green", "✗": "red", "!": "yellow", "+": "cyan"}.get(line[:1])
+        typer.secho(line, fg=color)
+
+
+def _settings_now() -> Settings:
+    """Settings as the files are right now; config defaults while config.yaml doesn't exist."""
+    from jobradar.config import AppConfig, Secrets
+
+    if CONFIG_PATH.is_file():
+        return _settings()
+    return Settings(config=AppConfig.model_validate({}), secrets=Secrets(_env_file=Path(".env")))
+
+
+async def _check_key(model: str, key: str) -> str | None:
+    import litellm
+
+    try:
+        await litellm.acompletion(
+            model=model, api_key=key, max_tokens=5, timeout=30,
+            messages=[{"role": "user", "content": "Reply with OK."}],
+        )  # fmt: skip
+    except Exception as e:  # any failure means the key can't be used
+        return str(e).splitlines()[0][:200]
+    return None
+
+
+async def _import_for_init(resume: str, out: Path) -> list[str]:
+    from jobradar import app as application
+    from jobradar import profile_import as importer
+    from jobradar.llm import LLM
+
+    settings = _settings_now()
+    resume_file = Path(os.path.expanduser(resume))  # noqa: ASYNC240  # a prompt's answer
+    target = importer.target_path(out, force=False)
+    repo, _ = application.open_store()
+    imported = await importer.import_resume(
+        resume_file, LLM(settings, repo), settings.config.llm.writer_model
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        importer.to_yaml(imported, resume_file, datetime.now(UTC).date()), encoding="utf-8"
+    )
+    lines = [f"✓ wrote {target} ({imported.bullets} bullets): check every line later"]
+    lines += [f"! left out, not in your resume: {d}" for d in imported.dropped]
+    if target != out:
+        lines.append(f"! {out} already existed and wasn't changed; compare it with {target.name}")
+    return lines
+
+
+async def _telegram_chats(ask: Any) -> list[str | int]:
+    from jobradar.sources.telegram import list_chats, make_client, protect_session
+
+    client = make_client(_settings_now())
+    ask.say("Telegram login (a code is sent to your Telegram app; nothing is posted):")
+    await client.start()  # prompts for phone, code and 2FA password if needed
+    try:
+        rows = await list_chats(client)
+    finally:
+        await client.disconnect()
+        protect_session()
+    if not rows:
+        ask.say("! No channels or groups found: join some job channels, then run init again.")
+        return []
+    for i, (_, kind, title) in enumerate(rows, 1):
+        ask.say(f"  {i:>3}. {title} ({kind})")
+    picked = ask.text("Numbers of the job channels to read, comma separated", "")
+    chosen: list[str | int] = []
+    for part in picked.split(","):
+        if part.strip().isdigit() and 1 <= int(part) <= len(rows):
+            chosen.append(int(rows[int(part) - 1][0]))
+    return chosen
+
+
+def _test_email() -> str | None:
+    from jobradar.queue.tasks import PermanentError, RetryableError
+    from jobradar.sinks.email_notify import smtp_send, test_email
+
+    settings = _settings_now()
+    if missing := settings.missing("email"):
+        return "missing " + ", ".join(missing)
+    try:
+        smtp_send(settings, test_email(settings))
+    except (PermanentError, RetryableError) as e:
+        return str(e)
+    return None
+
+
+async def _notion_check() -> str | None:
+    from jobradar.queue.tasks import PermanentError, RetryableError
+    from jobradar.sinks import notion
+
+    try:
+        sink = await notion.connect(_settings_now())
+    except (ConfigError, PermanentError, RetryableError) as e:
+        return str(e)
+    await sink.aclose()
+    return None
+
+
 @app.command()
-def init() -> None:
-    """Copy example configs, log in to Telegram and check the Notion database (each if on)."""
-    for example, target in EXAMPLES.items():
-        if target.exists():
-            typer.echo(f"✓ {target} exists")
-        elif example.exists():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(example, target)
-            typer.secho(f"+ created {target} from {example}: edit it before continuing", fg="cyan")
-    settings = _settings()
+def init(
+    yes: Annotated[
+        bool, typer.Option("--yes", "-y", help="Take every default without asking.")
+    ] = False,
+) -> None:
+    """Guided setup: AI key, your profile from your resume, what jobs you want, add-ons."""
+    from jobradar.config import DEFAULT_ENV_FILE
+    from jobradar.onboarding import Hooks, Paths, guided_setup
 
-    async def setup() -> None:
-        from jobradar.sinks import notion
-        from jobradar.sources.telegram import make_client, protect_session
+    paths = Paths(
+        config=CONFIG_PATH,
+        env=DEFAULT_ENV_FILE,
+        profile=_settings_now().config.matching.profile_path,
+        example_profile=Path("profile.example.yaml"),
+        example_env=Path(".env.example"),
+    )
+    hooks = Hooks(
+        check_key=_check_key,
+        import_profile=_import_for_init,
+        telegram_chats=_telegram_chats,
+        test_email=_test_email,
+        notion_check=_notion_check,
+    )
+    typer.echo("Setting up JobRadar. Press Enter to keep the value in [brackets].")
+    _run(_guided(guided_setup(paths, _TyperAsker(), hooks, yes=yes)))
+    typer.echo("Next: `jobradar run`, then open http://127.0.0.1:8080")
 
-        if settings.config.sources.telegram.enabled:
-            client = make_client(settings)
-            typer.echo("Telegram login (a code is sent to your Telegram app; nothing is posted):")
-            await client.start()  # prompts for phone, code and 2FA password if needed
-            me = await client.get_me()
-            await client.disconnect()
-            protect_session()
-            who = getattr(me, "username", None) or me.id
-            typer.secho(f"✓ Telegram logged in as {who}", fg="green")
-        else:
-            typer.echo("Telegram is off (sources.telegram.enabled: false): no login needed.")
 
-        if not settings.config.notion.enabled:
-            typer.echo("Notion is off (notion.enabled: false): the dashboard is your tracker.")
-            return
-        sink = await notion.connect(settings)
-        await sink.aclose()
-        typer.secho("✓ Notion database found and matches the template", fg="green")
-
-    _run(setup())
-    typer.echo("Next: add your chats to config (see `jobradar chats`), then `jobradar run`.")
+async def _guided(setup: Coroutine[Any, Any, Any]) -> None:
+    await setup
 
 
 @app.command()

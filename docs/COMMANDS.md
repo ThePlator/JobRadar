@@ -22,12 +22,19 @@ Installs JobRadar and its dependencies into `.venv/`.
 ```bash
 uv run jobradar init
 ```
-Copies `config.example.yaml` → `config/config.yaml` and `profile.example.yaml` → `config/profile.yaml` if they don't exist yet, logs in to Telegram (a code arrives in your Telegram app; nothing is posted), and checks that your Notion database has the right columns. Put your Gemini key in `.env` first; every other key is optional (see `.env.example`).
+A short guided setup; press Enter to keep the value in [brackets]. It asks for:
+
+1. Your AI provider and key (Gemini's free tier, or Groq). The key is tried once and saved in `.env`.
+2. Your resume, to make `config/profile.yaml` from it (the same as `profile import` below). Leave it blank to start from the example profile.
+3. The roles you want (pick numbers or type your own), your graduation year, your degree, whether to hide "CSE/IT only" jobs, and the cities you'd work in.
+4. Optional extras, each "no" unless you already use it: email alerts (sends a test email, then turns off dry run), Telegram (logs in, then you pick the job channels from a list) and Notion (checks your database).
+
+It writes a short `config/config.yaml` with only your answers; every other setting keeps its default (see `config.example.yaml`). Run it again any time: it shows your current answers and changes only what you change. Before it rewrites an existing `config.yaml` it asks, and keeps the old file as `config.yaml.bak-<date>` (comments in that file aren't carried over). `--yes` takes every default without asking.
 
 ```bash
 uv run jobradar profile import path/to/resume.pdf
 ```
-Makes `config/profile.yaml` from your resume (a PDF, `.txt` or `.md`), so you don't type it in by hand. Your name, email, phone and links are read on your computer and never sent to the AI; the rest goes to Gemini in one call. Anything the AI returns that your resume doesn't say (a number, a skill, a company) is left out and listed. If you already have a profile it isn't touched: the import goes to `config/profile.imported.yaml` (or use `--force`). Check every line afterwards; `jobradar resume` shows it as a PDF. A scanned resume (an image) can't be read: export a text PDF from Word or Google Docs.
+`init` does this for you; use it on its own to import again later. Makes `config/profile.yaml` from your resume (a PDF, `.txt` or `.md`), so you don't type it in by hand. Your name, email, phone and links are read on your computer and never sent to the AI; the rest goes to Gemini in one call. Anything the AI returns that your resume doesn't say (a number, a skill, a company) is left out and listed. If you already have a profile it isn't touched: the import goes to `config/profile.imported.yaml` (or use `--force`). Check every line afterwards; `jobradar resume` shows it as a PDF. A scanned resume (an image) can't be read: export a text PDF from Word or Google Docs.
 
 ```bash
 uv run jobradar chats
