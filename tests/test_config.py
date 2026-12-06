@@ -22,11 +22,17 @@ def test_example_config_loads() -> None:
     assert cfg.sources.email_forward.folder == "JobRadar"
 
 
-def test_empty_file_uses_defaults_but_telegram_needs_chats(tmp_path: Path) -> None:
-    with pytest.raises(ConfigError, match=r"sources\.telegram\.chats: list at least one chat"):
-        load_config(write(tmp_path, ""))
-    cfg = load_config(write(tmp_path, "sources: {telegram: {enabled: false}}"))
+def test_empty_file_uses_defaults_with_telegram_and_email_forward_off(tmp_path: Path) -> None:
+    cfg = load_config(write(tmp_path, ""))
     assert cfg.scoring.hide_below == 40
+    assert not cfg.sources.telegram.enabled  # a new user needs only an LLM key to start
+    assert not cfg.sources.email_forward.enabled
+    assert cfg.notify.dry_run  # no email is sent until SMTP is set up
+
+
+def test_telegram_switched_on_needs_chats(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError, match=r"sources\.telegram\.chats: list at least one chat"):
+        load_config(write(tmp_path, "sources: {telegram: {enabled: true}}"))
 
 
 def test_missing_file_explains_how_to_create_it(tmp_path: Path) -> None:
@@ -34,7 +40,7 @@ def test_missing_file_explains_how_to_create_it(tmp_path: Path) -> None:
         load_config(tmp_path / "nope.yaml")
 
 
-BASE = "sources: {telegram: {chats: ['@x']}}\n"
+BASE = "sources: {telegram: {enabled: true, chats: ['@x']}}\n"
 
 
 @pytest.mark.parametrize(

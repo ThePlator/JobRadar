@@ -42,13 +42,13 @@ class _Strict(BaseModel):
 
 
 class TelegramSourceConfig(_Strict):
-    enabled: bool = True
+    enabled: bool = False  # needs TG_API_ID and TG_API_HASH; `jobradar init` logs in
     chats: list[str | int] = Field(default_factory=list)
     backfill_days: int = Field(default=3, ge=0, le=30)
 
 
 class EmailForwardSourceConfig(_Strict):
-    enabled: bool = True
+    enabled: bool = False  # needs EMAIL_ADDRESS and EMAIL_APP_PASSWORD
     folder: str = "JobRadar"
     poll_minutes: int = Field(default=2, ge=1, le=60)
 
