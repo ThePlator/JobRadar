@@ -35,9 +35,11 @@ class Check:
 
 
 async def check_key(model: str, key: str) -> str | None:
-    """One tiny completion with this key: None when it works, else the error's first line."""
+    """One tiny completion with this key: None when it works, else what went wrong, short."""
     import litellm
+    from litellm import exceptions as llm_errors
 
+    litellm.suppress_debug_info = True  # no "Give Feedback / Get Help" banner on errors
     try:
         await litellm.acompletion(
             model=model,
@@ -46,8 +48,10 @@ async def check_key(model: str, key: str) -> str | None:
             timeout=30,
             messages=[{"role": "user", "content": "Reply with OK."}],
         )
-    except Exception as e:  # any failure means the key can't be used
-        return str(e).splitlines()[0][:200]
+    except llm_errors.AuthenticationError:
+        return "the key was refused: check that you copied all of it"
+    except Exception as e:  # any other failure means the key can't be used right now
+        return " ".join(str(e).split())[:200]
     return None
 
 
