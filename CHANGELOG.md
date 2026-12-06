@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**`jobradar doctor`**
+- `jobradar doctor` checks your whole setup and prints one line per part, with the fix for anything wrong: your config, your AI key (it tries it), today's AI spend, your profile, LaTeX for resume PDFs, the browser for JavaScript-only pages, and email, Telegram and Notion if you turned them on, plus the dashboard's port and your phone address. `✗` lines need fixing; `!` lines are optional extras. `--quick` skips the checks that go online.
+- `jobradar init` ends by running it, so you see straight away whether anything is left to set up.
+
 **Starter company boards**
 - `jobradar boards starter` adds ready-made company job boards for your roles (53 boards, such as Stripe, Databricks, Razorpay, NVIDIA and JPMorgan Chase), so you don't have to find each board's address. Give roles (`jobradar boards starter backend ml`) or let it use your profile's target roles. Boards you already watch are skipped, and your config.yaml comments stay. `--list` shows them without changing anything.
 - `jobradar init` offers them when you aren't watching any boards yet, and turns on freehire.me's search too, so a new setup sees jobs within the first hour.

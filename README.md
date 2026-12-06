@@ -119,6 +119,8 @@ Check `config/profile.yaml` (every line comes from your resume, but read it once
 uv run jobradar run
 ```
 
+Something not working? `uv run jobradar doctor` checks every part and says how to fix what's wrong.
+
 Telegram, email and Notion are optional. Telegram and forwarded email start switched off (`sources.telegram.enabled: true` turns Telegram on), and a part whose keys are missing from `.env` is skipped with a note in the log saying which keys to add. Alerts start in **dry run**: they're saved to `data/alerts/` instead of sent, so you can check them for a few days before turning email on. To keep it running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart). A Docker image is planned for v1.0.
 
 ## Configuration

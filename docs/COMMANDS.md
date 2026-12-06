@@ -29,7 +29,7 @@ A short guided setup; press Enter to keep the value in [brackets]. It asks for:
 3. The roles you want (pick numbers or type your own), your graduation year, your degree, whether to hide "CSE/IT only" jobs, and the cities you'd work in. If you watch no company boards yet, it offers the starter boards for your roles (see `boards starter` below) and freehire.me's search, so jobs arrive in the first hour.
 4. Optional extras, each "no" unless you already use it: email alerts (sends a test email, then turns off dry run), Telegram (logs in, then you pick the job channels from a list) and Notion (checks your database).
 
-It writes a short `config/config.yaml` with only your answers; every other setting keeps its default (see `config.example.yaml`). Run it again any time: it shows your current answers and changes only what you change. Before it rewrites an existing `config.yaml` it asks, and keeps the old file as `config.yaml.bak-<date>` (comments in that file aren't carried over). `--yes` takes every default without asking.
+It writes a short `config/config.yaml` with only your answers; every other setting keeps its default (see `config.example.yaml`). Run it again any time: it shows your current answers and changes only what you change. Before it rewrites an existing `config.yaml` it asks, and keeps the old file as `config.yaml.bak-<date>` (comments in that file aren't carried over). `--yes` takes every default without asking. At the end it runs `jobradar doctor --quick` and shows anything left to fix.
 
 ```bash
 uv run jobradar profile import path/to/resume.pdf
@@ -101,7 +101,7 @@ On every start, JobRadar catches up on Telegram posts it missed, re-scores open 
 | `jobradar followups` | Jobs you set to Applied: days without a reply and when a follow-up draft is due (`--now` emails the due ones) |
 | `jobradar profile import <file>` | Make `config/profile.yaml` from your resume (see [First-time setup](#first-time-setup)) |
 | `jobradar resume <job_id>` | *Not built yet (v0.3)*: rebuild a tailored resume |
-| `jobradar doctor` | *Not built yet*: check keys, tools and access |
+| `jobradar doctor` | Checks the setup, one line each with the fix for anything wrong: config, AI key (one tiny call per model), today's AI spend, profile, LaTeX for resume PDFs, the browser for JavaScript pages, and email, Telegram and Notion when they're on, and the dashboard port and phone address. `✗` must be fixed (it exits 1, so it works as a Docker health check); `!` is optional. `--quick` skips the checks that go over the network |
 
 Prefix each with `uv run`, e.g. `uv run jobradar stats --days 3`.
 

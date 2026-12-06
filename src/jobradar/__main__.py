@@ -92,19 +92,6 @@ def _settings_now() -> Settings:
     return Settings(config=AppConfig.model_validate({}), secrets=Secrets(_env_file=Path(".env")))
 
 
-async def _check_key(model: str, key: str) -> str | None:
-    import litellm
-
-    try:
-        await litellm.acompletion(
-            model=model, api_key=key, max_tokens=5, timeout=30,
-            messages=[{"role": "user", "content": "Reply with OK."}],
-        )  # fmt: skip
-    except Exception as e:  # any failure means the key can't be used
-        return str(e).splitlines()[0][:200]
-    return None
-
-
 async def _import_for_init(resume: str, out: Path) -> list[str]:
     from jobradar import app as application
     from jobradar import profile_import as importer
@@ -185,6 +172,7 @@ def init(
     ] = False,
 ) -> None:
     """Guided setup: AI key, your profile from your resume, what jobs you want, add-ons."""
+    from jobradar import doctor as doc
     from jobradar.config import DEFAULT_ENV_FILE
     from jobradar.onboarding import Hooks, Paths, guided_setup
 
@@ -196,7 +184,7 @@ def init(
         example_env=Path(".env.example"),
     )
     hooks = Hooks(
-        check_key=_check_key,
+        check_key=doc.check_key,
         import_profile=_import_for_init,
         telegram_chats=_telegram_chats,
         test_email=_test_email,
@@ -204,7 +192,9 @@ def init(
     )
     typer.echo("Setting up JobRadar. Press Enter to keep the value in [brackets].")
     _run(_guided(guided_setup(paths, _TyperAsker(), hooks, yes=yes)))
-    typer.echo("Next: `jobradar run`, then open http://127.0.0.1:8080")
+    typer.echo("\nChecking the setup (`jobradar doctor` runs this again any time):")
+    _doctor(doc.Probes(), quick=True, exit_on_fail=False)
+    typer.echo("Then open http://127.0.0.1:8080")
 
 
 async def _guided(setup: Coroutine[Any, Any, Any]) -> None:
@@ -458,9 +448,37 @@ def retry(
 
 
 @app.command()
-def doctor() -> None:
-    """Check keys, Tectonic, Playwright, Notion properties and Drive access."""
-    _not_implemented("v0.4")
+def doctor(
+    quick: Annotated[
+        bool, typer.Option("--quick", help="Skip checks over the network (AI key, email, Notion).")
+    ] = False,
+) -> None:
+    """Check that everything is set up, with the fix for each problem."""
+    from jobradar import doctor as doc
+
+    _doctor(doc.Probes(spent_today=doc.spent_today), quick=quick, exit_on_fail=True)
+
+
+def _doctor(probes: Any, quick: bool, exit_on_fail: bool) -> None:
+    from jobradar import doctor as doc
+
+    async def go() -> None:
+        checks = await doc.run_checks(lambda: load_settings(CONFIG_PATH), probes, quick=quick)
+        colors = {"ok": "green", "warn": "yellow", "fail": "red", "off": None}
+        for c in checks:
+            typer.secho(f"{doc.MARKS[c.status]} {c.name}: {c.detail}", fg=colors[c.status],
+                        dim=c.status == "off")  # fmt: skip
+            if c.fix:
+                typer.echo(f"    {c.fix}")
+        failed = [c.name for c in checks if c.status == "fail"]
+        if failed:
+            typer.secho(f"\n{len(failed)} to fix: {', '.join(failed)}", fg="red")
+            if exit_on_fail:
+                raise typer.Exit(code=1)
+        else:
+            typer.secho("\nReady: `jobradar run`.", fg="green")
+
+    _run(go())
 
 
 profile_app = typer.Typer(help="Your profile.yaml: the facts every resume is built from.")
