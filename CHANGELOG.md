@@ -4,6 +4,13 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Changed
+
+**Start with only a Gemini key**
+- A new setup needs just one key: your Gemini (or Groq) key. Telegram and forwarded email now start switched off; turn them on in `config/config.yaml` when you want them. If you use them and your `config/config.yaml` doesn't say `enabled: true` under `sources.telegram` or `sources.email_forward`, add it.
+- If a part is switched on but its keys are missing from `.env`, JobRadar skips it and says in the log which keys to add, instead of stopping. This covers Telegram and Notion.
+- `.env.example` lists the one required key first and leaves the optional ones blank, so a copied file no longer looks set up with made-up values.
+
 ### Added
 
 **Interviews by source**

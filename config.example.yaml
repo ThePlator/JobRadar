@@ -1,8 +1,8 @@
 # Copy to config/config.yaml. Validated at start-up.
 
 sources:
-  telegram:
-    enabled: true
+  telegram:                 # needs TG_API_ID and TG_API_HASH in .env, then `jobradar init`
+    enabled: false
     chats: ["@offcampusjobs", "@freshersjobs", -1001234567890]  # `jobradar chats` lists ids
     backfill_days: 3
   boards:                   # company job boards, read directly: jobs arrive minutes after posting
@@ -35,8 +35,8 @@ sources:
     # "Name: address". Empty on purpose: you pick each page, and you're responsible for
     # following its site's terms. `jobradar pages add <name> <url>` adds one.
     watch: {}
-  email_forward:
-    enabled: true
+  email_forward:            # needs EMAIL_ADDRESS and EMAIL_APP_PASSWORD in .env
+    enabled: false
     folder: JobRadar      # forward jobs here (Gmail: a label + filter)
     poll_minutes: 2
   whatsapp: { enabled: false, port: 8765 }   # experimental, unofficial client — ban risk

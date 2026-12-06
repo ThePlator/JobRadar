@@ -107,7 +107,7 @@ git clone https://github.com/ThePlator/JobRadar.git
 cd JobRadar && cp .env.example .env && uv sync --extra web
 ```
 
-Fill in `.env` (see [Configuration](#configuration)), then run first-time setup. It copies the example configs into `config/`, logs in to Telegram (a code arrives in your Telegram app; nothing is posted) and checks your Notion database, skipping either one you switched off:
+Put your Gemini key in `.env` (the only key you need to start; see [Configuration](#configuration)), then run first-time setup. It copies the example configs into `config/`, logs in to Telegram (a code arrives in your Telegram app; nothing is posted) and checks your Notion database, skipping either one you switched off:
 
 ```bash
 uv run jobradar init
@@ -119,7 +119,7 @@ Edit `config/config.yaml` and `config/profile.yaml`. `uv run jobradar chats` lis
 uv run jobradar run
 ```
 
-Telegram and Notion are optional: set `sources.telegram.enabled: false` or `notion.enabled: false` in `config/config.yaml` and their keys aren't needed. Alerts start in **dry run**: they're saved to `data/alerts/` instead of sent, so you can check them for a few days before turning email on. To keep it running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart). A Docker image is planned for v1.0.
+Telegram, email and Notion are optional. Telegram and forwarded email start switched off (`sources.telegram.enabled: true` turns Telegram on), and a part whose keys are missing from `.env` is skipped with a note in the log saying which keys to add. Alerts start in **dry run**: they're saved to `data/alerts/` instead of sent, so you can check them for a few days before turning email on. To keep it running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart). A Docker image is planned for v1.0.
 
 ## Configuration
 
@@ -129,10 +129,10 @@ JobRadar uses three files. All are validated at start-up, and a bad value stops 
 
 | Variable | Where to get it |
 |---|---|
-| `TG_API_ID`, `TG_API_HASH` | [my.telegram.org](https://my.telegram.org) → API development tools (not needed with `sources.telegram.enabled: false`) |
+| `TG_API_ID`, `TG_API_HASH` | [my.telegram.org](https://my.telegram.org) → API development tools (only with `sources.telegram.enabled: true`) |
 | `EMAIL_ADDRESS`, `EMAIL_APP_PASSWORD` | Your email and an app password ([Gmail](https://myaccount.google.com/apppasswords)); used to send alerts and read your own button replies |
 | `NOTIFY_TO` | Where alerts and digests go (defaults to `EMAIL_ADDRESS`) |
-| `NOTION_TOKEN`, `NOTION_DATABASE_ID` | A Notion internal integration, shared with your database (not needed with `notion.enabled: false`) |
+| `NOTION_TOKEN`, `NOTION_DATABASE_ID` | A Notion internal integration, shared with your database (without them Notion is skipped) |
 | `GEMINI_API_KEY` or `GROQ_API_KEY` | Google AI Studio or Groq console: extraction fallback, matching and resume tailoring. Without one, jobs are read from page data and post labels only and scored by the skills rule |
 
 ### `config.yaml`: what to watch and how to filter

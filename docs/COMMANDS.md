@@ -22,7 +22,7 @@ Installs JobRadar and its dependencies into `.venv/`.
 ```bash
 uv run jobradar init
 ```
-Copies `config.example.yaml` → `config/config.yaml` and `profile.example.yaml` → `config/profile.yaml` if they don't exist yet, logs in to Telegram (a code arrives in your Telegram app; nothing is posted), and checks that your Notion database has the right columns. Fill in `.env` first (see `.env.example`).
+Copies `config.example.yaml` → `config/config.yaml` and `profile.example.yaml` → `config/profile.yaml` if they don't exist yet, logs in to Telegram (a code arrives in your Telegram app; nothing is posted), and checks that your Notion database has the right columns. Put your Gemini key in `.env` first; every other key is optional (see `.env.example`).
 
 ```bash
 uv run jobradar chats
@@ -267,7 +267,8 @@ Common changes (`config/config.yaml`):
 | Add or remove a channel | `sources.telegram.chats` (ids from `jobradar chats`) |
 | Ignore a site or ad link | `links.deny: ["example.com/courses"]` |
 | Stop using Notion (the dashboard keeps everything) | `notion.enabled: false` |
-| Run without Telegram (boards, pages and forwarded email only) | `sources.telegram.enabled: false` |
+| Read Telegram job channels (off by default; needs `TG_API_ID` and `TG_API_HASH`, then `jobradar init`) | `sources.telegram.enabled: true` |
+| Read jobs you forward by email (off by default; needs `EMAIL_ADDRESS` and `EMAIL_APP_PASSWORD`) | `sources.email_forward.enabled: true` |
 | Open the dashboard on your phone | `web.url: https://laptop.tail1234.ts.net` ([PHONE.md](PHONE.md)) |
 
 Editing `config/profile.yaml`, `filters` or `matching.branch_strict` re-matches all open jobs at the next start: about one Gemini call per job.

@@ -776,3 +776,30 @@ async def test_run_keeps_going_without_telegram_and_notion(
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
+
+
+async def test_run_with_only_an_llm_key_skips_telegram_and_notion(
+    repo: Repo, queue: TaskQueue, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    import asyncio
+
+    from jobradar import app as application
+    from jobradar.config import AppConfig, Secrets, Settings
+
+    config = AppConfig.model_validate(
+        {
+            "sources": {"telegram": {"enabled": True, "chats": ["@jobs"]}},
+            "notion": {"enabled": True},
+            "web": {"enabled": False},
+        }
+    )
+    s = Settings(config=config, secrets=Secrets.model_validate({"gemini_api_key": "k"}))
+    monkeypatch.setattr(application, "open_store", lambda: (repo, queue))
+    task = asyncio.create_task(application.run(s))
+    await asyncio.sleep(0.5)
+    assert not task.done()  # switched on but without keys: skipped, not a crash
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert "Telegram is off: add to .env TG_API_ID, TG_API_HASH" in caplog.text
+    assert "Notion is off: add to .env NOTION_TOKEN, NOTION_DATABASE_ID" in caplog.text

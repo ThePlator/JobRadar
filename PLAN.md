@@ -461,7 +461,7 @@ Config: `web: {enabled: true, host: 127.0.0.1, port: 8080}`. Dependencies `fasta
 Detailed plan: [docs/plans/easy-onboarding.md](docs/plans/easy-onboarding.md). Goal: a new user
 reaches scored jobs in under 15 minutes with a Gemini key and a resume PDF, without editing YAML.
 
-- [ ] Defaults that work with nothing set up: Telegram and email forwarding off unless set; missing keys skip a source instead of failing
+- [x] Defaults that work with nothing set up: Telegram and email forwarding off unless set; missing keys skip a source instead of failing
 - [ ] `jobradar profile import resume.pdf`: basics pulled locally (never sent), one writer-model call, schema and grounding checks in code, unsupported facts dropped
 - [ ] `jobradar init` asks about 6 questions (key, resume, roles, year, degree, locations) and writes short config files; add-ons optional; `--yes` for scripts
 - [ ] Starter company boards per role, added by `init` and `jobradar boards starter <role>`

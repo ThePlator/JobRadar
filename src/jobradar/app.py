@@ -284,8 +284,13 @@ async def _skip(task: TaskRecord) -> None:
 
 
 async def connect_notion(settings: Settings) -> notion.NotionSink | None:
-    """The Notion sink, or None when `notion.enabled` is false."""
+    """The Notion sink, or None when `notion.enabled` is false or its keys are missing."""
     if not settings.config.notion.enabled:
+        return None
+    if missing := settings.missing("notion"):
+        log.warning(
+            "Notion is off: add to .env " + ", ".join(missing) + ", or set notion.enabled: false"
+        )
         return None
     return await notion.connect(settings)
 
@@ -311,17 +316,18 @@ def start_dashboard(
 async def run(settings: Settings) -> None:
     """`jobradar run`: Telegram in; Notion, email and the dashboard out; until Ctrl+C."""
     telegram = settings.config.sources.telegram.enabled
-    if telegram:
-        settings.require("telegram")
-    if settings.config.notion.enabled:
-        settings.require("notion")
+    if telegram and (missing := settings.missing("telegram")):
+        log.warning(
+            "Telegram is off: add to .env " + ", ".join(missing) + ", then run `jobradar init`"
+        )
+        telegram = False
     repo, queue = open_store()
     if reclaimed := queue.reclaim_stuck():
         log.info("re-queued tasks interrupted by the last shutdown", extra={"count": reclaimed})
 
     sink = await connect_notion(settings)
     if sink is None:
-        log.info("Notion is off (notion.enabled: false): track jobs on the dashboard")
+        log.info("Notion is off: track jobs on the dashboard")
     pipeline = Pipeline(settings, repo, queue, sink)
     worker = pipeline.worker
     if hidden := pipeline.ingest.sweep_promos():
