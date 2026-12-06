@@ -364,7 +364,7 @@ Goal: from a shortlisted job to a submitted form in under 5 minutes.
 - [ ] Digest: auto-built resumes section (with v0.3)
 - [ ] `sources/email_forward.py`: IMAP folder poll; accept only your own address with DKIM/SPF pass; body text, links and image attachments → `process_message`
 - [ ] Tests against a local SMTP/IMAP test server (e.g. aiosmtpd); `init` sends a test email (`jobradar alerts --test` exists)
-- [ ] CLI `doctor` (`stats` landed early, in v0.1, for the duplicate check)
+- [x] CLI `doctor` (`stats` landed early, in v0.1, for the duplicate check)
 
 **After you apply** (from [MadsLorentzen/ai-job-search](https://github.com/MadsLorentzen/ai-job-search), MIT: `/outcome followup`, `/outcome stale`, `/upskill`, `/gmail-sync`)
 
@@ -465,7 +465,7 @@ reaches scored jobs in under 15 minutes with a Gemini key and a resume PDF, with
 - [x] `jobradar profile import resume.pdf`: basics pulled locally (never sent), one writer-model call, schema and grounding checks in code, unsupported facts dropped
 - [x] `jobradar init` asks about 6 questions (key, resume, roles, year, degree, locations) and writes short config files; add-ons optional; `--yes` for scripts
 - [x] Starter company boards per role, added by `init` and `jobradar boards starter <role>`
-- [ ] `jobradar doctor`: one line per check, each with its fix; non-zero exit when broken
+- [x] `jobradar doctor`: one line per check, each with its fix; non-zero exit when broken
 - [ ] Dashboard `/setup` (first run) and `/profile` (edit profile.yaml as a form)
 - [ ] README quick start in four steps; `docs/COMMANDS.md`; fresh-machine timed test
 

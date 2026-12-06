@@ -16,11 +16,6 @@ def test_version() -> None:
     assert __version__ in result.output
 
 
-def test_unimplemented_commands_fail_loudly() -> None:
-    result = runner.invoke(app, ["doctor"])
-    assert result.exit_code == 1
-
-
 def test_example_configs_parse() -> None:
     config = yaml.safe_load((ROOT / "config.example.yaml").read_text())
     profile = yaml.safe_load((ROOT / "profile.example.yaml").read_text())
