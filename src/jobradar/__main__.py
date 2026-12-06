@@ -365,6 +365,67 @@ def doctor() -> None:
     _not_implemented("v0.4")
 
 
+profile_app = typer.Typer(help="Your profile.yaml: the facts every resume is built from.")
+app.add_typer(profile_app, name="profile")
+
+
+@profile_app.command("import")
+def profile_import(
+    resume_file: Annotated[Path, typer.Argument(help="Your resume: a PDF, .txt or .md file.")],
+    out: Annotated[
+        Path | None, typer.Option(help="Where to write it (default: matching.profile_path).")
+    ] = None,
+    force: Annotated[
+        bool, typer.Option("--force", help="Overwrite the profile if it already exists.")
+    ] = False,
+) -> None:
+    """Make a first profile.yaml from your resume (one AI call; check the result after)."""
+    from jobradar import app as application
+    from jobradar import profile_import as importer
+    from jobradar.llm import LLM
+
+    settings = _settings()
+    if missing := settings.missing("llm"):
+        _fail(f"Importing needs an AI key: add {', '.join(missing)} to .env (see .env.example).")
+    target = importer.target_path(out or settings.config.matching.profile_path, force)
+    repo, _ = application.open_store()
+    llm = LLM(settings, repo)
+
+    async def go() -> None:
+        try:
+            imported = await importer.import_resume(
+                resume_file, llm, settings.config.llm.writer_model
+            )
+        except importer.ImportFailed as e:
+            _fail(str(e))
+            raise
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            importer.to_yaml(imported, resume_file, datetime.now(UTC).date()), encoding="utf-8"
+        )
+        p = imported.profile
+        typer.secho(f"✓ wrote {target}", fg="green")
+        typer.echo(
+            f"  {len(p.get('education', []))} education, "
+            f"{sum(len(v) for v in p.get('skills', {}).values())} skills, "
+            f"{len(p.get('experience', []))} experience, {len(p.get('projects', []))} projects, "
+            f"{imported.bullets} bullets"
+        )
+        if imported.dropped:
+            typer.secho(f"  Left out, not supported by your resume ({len(imported.dropped)}):",
+                        fg="yellow")  # fmt: skip
+            for line in imported.dropped:
+                typer.echo(f"    - {line}")
+        if not p["basics"].get("email") or p["basics"]["name"] == "Your Name":
+            typer.echo("  Fill in basics (name, email, phone): they weren't found.")
+        if target.name != (out or settings.config.matching.profile_path).name:
+            typer.echo("  Your profile already existed, so it wasn't changed. Compare the two, "
+                       "then copy over what you want (or rerun with --force).")  # fmt: skip
+        typer.echo("Check every line, then `jobradar resume` shows it as a PDF.")
+
+    _run(go())
+
+
 boards_app = typer.Typer(
     help="Company job boards you watch (sources.boards in config).", no_args_is_help=False
 )

@@ -113,7 +113,7 @@ Put your Gemini key in `.env` (the only key you need to start; see [Configuratio
 uv run jobradar init
 ```
 
-Edit `config/config.yaml` and `config/profile.yaml`. `uv run jobradar chats` lists the Telegram chats you can read, with the ids to paste in. Then start it:
+Make your profile from your resume with `uv run jobradar profile import path/to/resume.pdf` (your name, email and phone never leave your computer), then check `config/profile.yaml` and edit `config/config.yaml`. `uv run jobradar chats` lists the Telegram chats you can read, with the ids to paste in. Then start it:
 
 ```bash
 uv run jobradar run

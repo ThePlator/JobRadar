@@ -13,6 +13,11 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**Profile from your resume**
+- `jobradar profile import resume.pdf` writes `config/profile.yaml` from your resume (PDF, `.txt` or `.md`), so setting up no longer means retyping it as YAML. Your name, email, phone and links are read on your computer and never sent to the AI; one Gemini call does the rest.
+- Nothing is invented: a bullet, skill, company, CGPA or year your resume doesn't state is left out, and the command lists what it left out and why. Em dashes are replaced, and every item gets its own id.
+- An existing profile is never overwritten: the import goes to `profile.imported.yaml` next to it, unless you add `--force`. A scanned (image) resume gets a message saying how to export a text PDF.
+
 **Interviews by source**
 - The Applications page lists each Telegram chat, company board and page you applied from, with one dot per application (filled green: reached Interview or Offer; outlined: no reply yet; grey: rejected) and "1 of 4". Open a row to see those jobs, marked where that source found a job first. Only sources you applied from are listed; the top five show, the rest fold away. `jobradar sources` prints the same list.
 - A job carried by two sources counts once in each and once in the total; a repost doesn't count twice. Rejected after an interview still counts as reaching the next round.
