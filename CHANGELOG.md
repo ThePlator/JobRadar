@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**Setup and Profile pages on the dashboard**
+- **Profile** (a new tab, `g` then `p`): edit `profile.yaml` as a form instead of YAML. Change or add bullets and their tags, add an internship or project, keep one off your resumes, or remove it. Saving keeps a dated copy of the old file, keeps everything the form doesn't show (such as your form answers), and won't save while something is missing, such as your name.
+- **Setup**: on first run, with no profile yet, the dashboard opens here instead of Today. Give it your resume and it makes your profile (your name, email and phone stay on this computer, and the file isn't kept), then pick your roles, graduation year, degree, cities and the starter company boards. It says which `.env` line to add for your AI key instead of asking for keys on the page.
+
 **`jobradar doctor`**
 - `jobradar doctor` checks your whole setup and prints one line per part, with the fix for anything wrong: your config, your AI key (it tries it), today's AI spend, your profile, LaTeX for resume PDFs, the browser for JavaScript-only pages, and email, Telegram and Notion if you turned them on, plus the dashboard's port and your phone address. `✗` lines need fixing; `!` lines are optional extras. `--quick` skips the checks that go online.
 - `jobradar init` ends by running it, so you see straight away whether anything is left to set up.

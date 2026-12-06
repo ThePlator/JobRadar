@@ -16,7 +16,7 @@ import secrets
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -32,15 +32,17 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from jobradar import profile_import as importer
 from jobradar.clock import Clock, utcnow
-from jobradar.config import ConfigError, Settings
+from jobradar.config import ConfigError, Settings, config_path
 from jobradar.db.repo import Repo
+from jobradar.llm import LLM
 from jobradar.pipeline import status_rules as rules
 from jobradar.pipeline.task_types import BUILD_RESUME
-from jobradar.profile import add_skill, load_profile
+from jobradar.profile import add_skill, load_profile, resume_problems
 from jobradar.queue.tasks import TaskQueue
 from jobradar.sinks.digest import build_digest, gather
-from jobradar.web import views
+from jobradar.web import profile_form, setup_views, views
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -103,8 +105,10 @@ def create_app(
     clock: Clock = utcnow,
     queue: TaskQueue | None = None,
     wake: Callable[[], None] | None = None,
+    config_file: Path | None = None,
 ) -> FastAPI:
     config = settings.config
+    config_file = config_file or config_path()
     tz = config.notify.tz
     queue = queue or TaskQueue(repo, clock)
     nudge = wake or (lambda: None)  # inside `jobradar run`: start queued work now
@@ -173,7 +177,9 @@ def create_app(
         return render(request, "error.html", "", 400, status=400)
 
     @app.get("/", response_class=HTMLResponse)
-    def today(request: Request) -> HTMLResponse:
+    def today(request: Request) -> Response:
+        if not config.matching.profile_path.exists():
+            return RedirectResponse("/setup", status_code=303)  # first run: no profile yet
         now = clock()
         cards = views.today(repo, good, now, tz)
         return render(
@@ -250,17 +256,33 @@ def create_app(
 
     # ---- changing a status ----------------------------------------------------------------
 
-    async def checked_form(request: Request) -> dict[str, str]:
-        """The posted fields, after checking the request came from one of our pages."""
+    def check_origin(request: Request, sent: str) -> None:
+        """Refuse a request that didn't come from one of our own pages."""
         origin = request.headers.get("origin")
-        if origin and urlsplit(origin).hostname not in {h.strip("[]") for h in hosts}:
+        # A plain form post sends "null" here (the pages set Referrer-Policy: no-referrer);
+        # the token below is what proves it came from one of our pages.
+        if (
+            origin
+            and origin != "null"
+            and urlsplit(origin).hostname not in {h.strip("[]") for h in hosts}
+        ):
             raise HTTPException(status_code=403)
-        body = (await request.body())[:4096].decode("utf-8", "replace")
-        fields = {k: v[0] for k, v in parse_qs(body).items()}
-        sent = request.headers.get("x-jobradar-token") or fields.get("token", "")
         if not hmac.compare_digest(sent.encode(), token.encode()):
             raise HTTPException(status_code=403)
+
+    async def checked_fields(request: Request, limit: int = 4096) -> dict[str, list[str]]:
+        """Every posted field (a repeated name keeps all its values), after the checks."""
+        body = await request.body()
+        if len(body) > limit:
+            raise HTTPException(status_code=413)
+        fields = parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
+        check_origin(request, request.headers.get("x-jobradar-token") or
+                     (fields.get("token") or [""])[0])  # fmt: skip
         return fields
+
+    async def checked_form(request: Request) -> dict[str, str]:
+        """The posted fields (first value of each), after checking where they came from."""
+        return {k: v[0] for k, v in (await checked_fields(request)).items()}
 
     def answer(request: Request, outcome: rules.Outcome, job_id: str, back: str) -> Response:
         if request.headers.get("x-jobradar-token"):  # the page's own script: it updates itself
@@ -377,6 +399,108 @@ def create_app(
         if request.headers.get("x-jobradar-token"):
             return JSONResponse({"ok": ok, "message": message}, status_code=200 if ok else 409)
         return RedirectResponse(safe_next(fields.get("next")), status_code=303)
+
+    # ---- setup and profile ------------------------------------------------------------------
+
+    notes: dict[str, str] = {}  # messages shown once after a save; links carry only an id
+
+    def leave_note(message: str) -> str:
+        if len(notes) > 50:
+            notes.clear()
+        key = secrets.token_urlsafe(6)
+        notes[key] = message
+        return key
+
+    def flash(request: Request) -> str:
+        return notes.pop(request.query_params.get("note", ""), "")
+
+    @app.get("/setup", response_class=HTMLResponse)
+    def setup(request: Request) -> HTMLResponse:
+        page = setup_views.setup_page(settings, config_file, current_profile(), clock().year)
+        return render(request, "setup.html", "profile", s=page, msg=flash(request))
+
+    @app.post("/setup/resume")
+    async def setup_resume(request: Request) -> JSONResponse:
+        """A resume file, sent by the page's script as the raw request body (read in memory,
+        never saved). Makes profile.yaml when there's none yet."""
+        if int(request.headers.get("content-length") or 0) > importer.MAX_BYTES:
+            return JSONResponse({"ok": False, "message": "That file is over 5 MB."}, 413)
+        check_origin(request, request.headers.get("x-jobradar-token", ""))
+        path = config.matching.profile_path
+        if path.exists():
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": "You already have a profile: edit it on the Profile page.",
+                },
+                409,
+            )
+        if missing := settings.missing("llm"):
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": f"Reading a resume needs an AI key: "
+                    f"add {missing[0]} to .env, then restart JobRadar.",
+                },
+                409,
+            )
+        name = unquote(request.headers.get("x-filename", "resume.pdf"))[:200]
+        data = await request.body()
+        try:
+            text = importer.resume_text(name, data)
+            imported = await importer.import_text(
+                text, LLM(settings, repo, clock), config.llm.writer_model
+            )
+        except importer.ImportFailed as e:
+            return JSONResponse({"ok": False, "message": str(e)}, 422)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            importer.to_yaml(imported, Path(name), clock().astimezone(tz).date()), encoding="utf-8"
+        )
+        log.info(
+            "your dashboard profile import",
+            extra={"bullets": imported.bullets, "dropped": len(imported.dropped)},
+        )
+        return JSONResponse(
+            {
+                "ok": True,
+                "bullets": imported.bullets,
+                "dropped": imported.dropped,
+                "message": f"Made your profile: {imported.bullets} bullets.",
+            }
+        )
+
+    @app.post("/setup/preferences")
+    async def setup_preferences(request: Request) -> Response:
+        fields = await checked_fields(request)
+        page = setup_views.setup_page(settings, config_file, current_profile(), clock().year)
+        message = setup_views.save_preferences(
+            page, fields, config_file, config.matching.profile_path
+        )
+        return RedirectResponse(f"/setup?note={leave_note(message)}#prefs", status_code=303)
+
+    @app.get("/profile", response_class=HTMLResponse)
+    def profile_page(request: Request) -> Response:
+        current = current_profile()
+        if current is None:
+            return RedirectResponse("/setup", status_code=303)
+        return render(request, "profile.html", "profile", p=setup_views.profile_view(current),
+                      msg=flash(request), problems=resume_problems(current))  # fmt: skip
+
+    @app.post("/profile")
+    async def save_profile(request: Request) -> Response:
+        fields = await checked_fields(request, limit=256 * 1024)
+        original = current_profile() or {}
+        new = profile_form.profile_from_form(original, fields)
+        if problems := resume_problems(new):
+            return render(request, "profile.html", "profile", 400, p=setup_views.profile_view(new),
+                          msg="", problems=problems, unsaved=True)  # fmt: skip
+        stamp = clock().astimezone(tz).strftime("%Y%m%d-%H%M%S")
+        backup = setup_views.write_profile(config.matching.profile_path, new, stamp)
+        log.info("your dashboard profile edit")
+        message = (f"Saved (the old one is {backup}). Matching uses it from the next restart "
+                   "of jobradar run.")  # fmt: skip
+        return RedirectResponse(f"/profile?note={leave_note(message)}", status_code=303)
 
     @app.get("/api/search")
     def api_search(q: str = "") -> JSONResponse:

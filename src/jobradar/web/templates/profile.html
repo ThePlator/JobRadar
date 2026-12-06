@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Profile · JobRadar{% endblock %}
+{% block main_class %}form-page{% endblock %}
+
+{% macro text(name, label, value, placeholder='', cls='') -%}
+<label class="field {{ cls }}"><span>{{ label }}</span><input type="text" name="{{ name }}" value="{{ value if value is not none else '' }}" placeholder="{{ placeholder }}"></label>
+{%- endmacro %}
+
+{% macro bullets(key, item) -%}
+<ol class="bullets">
+  {% for b in item.bullets %}{% set bk = key ~ '-b-' ~ loop.index0 %}
+  <li class="bullet{{ ' new' if not b }}">
+    <input type="hidden" name="{{ bk }}-id" value="{{ b.id or '' }}">
+    <label class="field"><span class="sr">Bullet {{ loop.index }}</span><textarea name="{{ bk }}-text" rows="3" placeholder="{{ 'Add a bullet: what you did and what came of it' if not b else '' }}">{{ b.text or '' }}</textarea></label>
+    <label class="field tags"><span class="sr">Tags for bullet {{ loop.index }}</span><input type="text" name="{{ bk }}-tags" value="{{ (b.tags or [])|join(', ') }}" placeholder="tags, e.g. python, rest-api"></label>
+  </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro item_card(short, fields, item, i, noun) -%}
+{% set key = short ~ '-' ~ i %}
+<details class="item panel" {% if not item.is_new %}open{% endif %}>
+  <summary><span class="item-title">{% if item.is_new %}Add {{ noun }}{% else %}{{ item.title or item.name }}{% if item.company %} <span class="faint">at {{ item.company }}</span>{% endif %}{% endif %}</span>{% if item.on_resume == false %}<span class="pill-off">Not on resumes</span>{% endif %}</summary>
+  <input type="hidden" name="{{ key }}-id" value="{{ item.id or '' }}">
+  <div class="field-grid">
+    {% for f in fields %}{{ text(key ~ '-' ~ f, f|capitalize, item[f]) }}{% endfor %}
+    {% if short == 'prj' %}{{ text(key ~ '-tags', 'Tags', (item.tags or [])|join(', '), 'python, cli') }}{% endif %}
+  </div>
+  <div class="item-flags">
+    <label class="check"><input type="checkbox" name="{{ key }}-on_resume" value="1" {% if item.on_resume != false %}checked{% endif %}><span>On resumes</span></label>
+    {% if short == 'prj' %}<label class="check"><input type="checkbox" name="{{ key }}-primary" value="1" {% if item.primary %}checked{% endif %}><span>Main project (always shown first)</span></label>{% endif %}
+    {% if not item.is_new %}<label class="check danger"><input type="checkbox" name="{{ key }}-remove" value="1"><span>Remove</span></label>{% endif %}
+  </div>
+  <h3 class="sub">Bullets</h3>
+  {{ bullets(key, item) }}
+</details>
+{%- endmacro %}
+
+{% block main %}
+<header class="form-head">
+  <h1>Your profile</h1>
+  <p class="lede">Every resume is built from these facts. JobRadar may reword them for a job, never add to them. Mark key words in a bullet with <code>**double asterisks**</code> to print them in bold.</p>
+</header>
+
+{% if msg %}<p class="notice good" role="status">{{ msg }}</p>{% endif %}
+{% if problems %}<div class="notice" role="alert"><p>{{ 'Not saved yet. ' if unsaved }}Fix these first:</p><ul>{% for x in problems %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+
+<form method="post" action="/profile" class="fields profile-form">
+  <input type="hidden" name="token" value="{{ token }}">
+
+  <section class="panel">
+    <h2>About you</h2>
+    <p class="faint">Only on your resumes: these are never sent to the AI.</p>
+    <div class="field-grid">
+      {{ text('b_name', 'Name', p.basics.name) }}
+      {{ text('b_headline', 'Headline', p.basics.headline, 'Software Engineer | Backend') }}
+      {{ text('b_email', 'Email', p.basics.email) }}
+      {{ text('b_phone', 'Phone', p.basics.phone) }}
+      {{ text('b_location', 'City', p.basics.location) }}
+      {{ text('link_github', 'GitHub', p.links.github, 'https://github.com/you') }}
+      {{ text('link_linkedin', 'LinkedIn', p.links.linkedin) }}
+      {{ text('link_portfolio', 'Portfolio', p.links.portfolio) }}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><label for="summary">Summary</label></h2>
+    <textarea id="summary" name="summary" rows="4">{{ p.summary }}</textarea>
+  </section>
+
+  <section class="panel">
+    <h2><label for="skills">Skills</label></h2>
+    <p class="faint">One group per line: <code>languages: Python, Java, SQL</code></p>
+    <textarea id="skills" name="skills" rows="6" class="mono">{{ p.skills }}</textarea>
+  </section>
+
+  <section class="panel">
+    <h2>Education</h2>
+    {% for e in p.education %}{% set ei = loop.index0 %}
+    <fieldset class="edu{{ ' new' if not e }}">
+      <legend>{{ 'Add education' if not e else (e.degree or 'Education') ~ (', ' ~ e.school if e.school else '') }}</legend>
+      <div class="field-grid">
+        {% for f in p.education_fields %}{{ text('edu-' ~ ei ~ '-' ~ f, f|replace('_', ' ')|capitalize|replace('Cgpa', 'CGPA'), e[f], cls='narrow' if f in ('graduation_year', 'cgpa') else '') }}{% endfor %}
+      </div>
+      {% if e %}<label class="check danger"><input type="checkbox" name="edu-{{ ei }}-remove" value="1"><span>Remove</span></label>{% endif %}
+    </fieldset>
+    {% endfor %}
+  </section>
+
+  <h2 class="section-title">Experience</h2>
+  {% for item in p.experience %}{{ item_card('exp', ['title', 'company', 'location', 'dates'], item, loop.index0, 'an internship or job') }}{% endfor %}
+
+  <h2 class="section-title">Projects</h2>
+  {% for item in p.projects %}{{ item_card('prj', ['name', 'url', 'dates', 'stack', 'context'], item, loop.index0, 'a project') }}{% endfor %}
+
+  <div class="save-bar">
+    <button class="btn" type="submit">Save profile</button>
+    <p class="faint">The old profile.yaml is kept as a dated copy. An empty bullet is removed.</p>
+  </div>
+</form>
+{% endblock %}

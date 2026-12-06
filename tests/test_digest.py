@@ -15,6 +15,8 @@ from jobradar.sinks import digest as digest_mod
 from jobradar.sinks.digest import Digest, next_slot, previous_slot
 from tests.conftest import FakeClock
 
+EXAMPLE_PROFILE = Path(__file__).resolve().parents[1] / "profile.example.yaml"
+
 IST = ZoneInfo("Asia/Kolkata")
 TIMES = ["09:00", "19:00"]
 
@@ -23,7 +25,12 @@ def settings(**notify: Any) -> Settings:
     notify.setdefault("dry_run", False)
     return Settings(
         config=AppConfig.model_validate(
-            {"sources": {"telegram": {"enabled": False}}, "notify": notify}
+            {
+                "sources": {"telegram": {"enabled": False}},
+                "notify": notify,
+                # A profile that's always there (never the developer's own config/).
+                "matching": {"profile_path": str(EXAMPLE_PROFILE)},
+            }
         ),
         secrets=Secrets.model_validate(
             {
