@@ -1,0 +1,223 @@
+# Starter company boards: `jobradar init` and `jobradar boards starter <role>` add these.
+# Every board was read without errors on 2026-12-06; `scripts/check_starter_boards.py` checks
+# them again before a release. Workday, Oracle and SmartRecruiters boards are read for India
+# postings only; the others list worldwide, and your filters (cities, batch years) and Match
+# Score still decide what you see. A board here only adds a place to look.
+#
+# roles: which roles a board is a good place to look for. Every board counts for
+# "software" (Software Engineer). Keys: software, backend, frontend, fullstack, data, ml,
+# devops, mobile, qa.
+
+boards:
+- name: Stripe
+  ats: greenhouse
+  board: stripe
+  roles: [software, backend, frontend, fullstack, data, devops, mobile, qa]
+- name: Rubrik
+  ats: greenhouse
+  board: rubrik
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: HackerRank
+  ats: greenhouse
+  board: hackerrank
+  roles: [software, backend, frontend, fullstack, mobile, qa]
+- name: Databricks
+  ats: greenhouse
+  board: databricks
+  roles: [software, backend, frontend, fullstack, data, ml, devops, qa]
+- name: MongoDB
+  ats: greenhouse
+  board: mongodb
+  roles: [software, backend, frontend, fullstack, data, ml, devops, qa]
+- name: Twilio
+  ats: greenhouse
+  board: twilio
+  roles: [software, backend, frontend, fullstack, devops, mobile, qa]
+- name: Okta
+  ats: greenhouse
+  board: okta
+  roles: [software, backend, frontend, fullstack, devops, mobile, qa]
+- name: Commvault
+  ats: greenhouse
+  board: commvault
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: Razorpay
+  ats: greenhouse
+  board: razorpaysoftwareprivatelimited
+  roles: [software, backend, frontend, fullstack, data, ml, devops, mobile, qa]
+- name: Slice
+  ats: greenhouse
+  board: slice
+  roles: [software, backend, frontend, fullstack, data, mobile, qa]
+- name: Druva
+  ats: greenhouse
+  board: druva
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: Groww
+  ats: greenhouse
+  board: groww
+  roles: [software, backend, frontend, fullstack, data, mobile, qa]
+- name: GitLab
+  ats: greenhouse
+  board: gitlab
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: Meesho
+  ats: lever
+  board: meesho
+  roles: [software, backend, frontend, fullstack, data, ml, mobile, qa]
+- name: Zeta
+  ats: lever
+  board: zeta
+  roles: [software, backend, frontend, fullstack, mobile, qa]
+- name: CRED
+  ats: lever
+  board: cred
+  roles: [software, backend, frontend, fullstack, data, mobile, qa]
+- name: Sarvam AI
+  ats: ashby
+  board: sarvam
+  roles: [software, ml]
+- name: Atlan
+  ats: ashby
+  board: atlan
+  roles: [software, backend, frontend, fullstack, data, ml]
+- name: Bosch
+  ats: smartrecruiters
+  board: BoschGroup
+  roles: [software, ml, mobile, qa]
+- name: NVIDIA
+  ats: workday
+  board: nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite
+  roles: [software, ml, devops]
+- name: Salesforce
+  ats: workday
+  board: salesforce.wd12.myworkdayjobs.com/External_Career_Site
+  roles: [software, backend, frontend, fullstack, data, ml, devops, mobile, qa]
+- name: Intel
+  ats: workday
+  board: intel.wd1.myworkdayjobs.com/External
+  roles: [software, ml, devops, qa]
+- name: Adobe
+  ats: workday
+  board: adobe.wd5.myworkdayjobs.com/external_experienced
+  roles: [software, backend, frontend, fullstack, ml, mobile, qa]
+- name: HP
+  ats: workday
+  board: hp.wd5.myworkdayjobs.com/ExternalCareerSite
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: Target
+  ats: workday
+  board: target.wd5.myworkdayjobs.com/targetcareers
+  roles: [software, backend, frontend, fullstack, data, ml, mobile, qa]
+- name: Workday
+  ats: workday
+  board: workday.wd5.myworkdayjobs.com/Workday
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: KLA
+  ats: workday
+  board: kla.wd1.myworkdayjobs.com/Search
+  roles: [software, ml]
+- name: Autodesk
+  ats: workday
+  board: autodesk.wd1.myworkdayjobs.com/Ext
+  roles: [software, backend, frontend, fullstack, qa]
+- name: Analog Devices
+  ats: workday
+  board: analogdevices.wd1.myworkdayjobs.com/External
+  roles: [software, ml]
+- name: Motorola Solutions
+  ats: workday
+  board: motorolasolutions.wd5.myworkdayjobs.com/Careers
+  roles: [software, mobile]
+- name: Thomson Reuters
+  ats: workday
+  board: thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site
+  roles: [software, backend, frontend, fullstack, data, ml, qa]
+- name: Equifax
+  ats: workday
+  board: equifax.wd5.myworkdayjobs.com/External
+  roles: [software, backend, frontend, fullstack, data, ml, qa]
+- name: Fidelity
+  ats: workday
+  board: fmr.wd1.myworkdayjobs.com/FidelityCareers
+  roles: [software, backend, frontend, fullstack, data, devops, qa]
+- name: Philips
+  ats: workday
+  board: philips.wd3.myworkdayjobs.com/jobs-and-careers
+  roles: [software, ml, mobile, qa]
+- name: Cadence
+  ats: workday
+  board: cadence.wd1.myworkdayjobs.com/External_Careers
+  roles: [software, ml, qa]
+- name: Nasdaq
+  ats: workday
+  board: nasdaq.wd1.myworkdayjobs.com/Global_External_Site
+  roles: [software, backend, frontend, fullstack, data, qa]
+- name: Wolters Kluwer
+  ats: workday
+  board: wk.wd3.myworkdayjobs.com/External
+  roles: [software, backend, frontend, fullstack, data, ml, qa]
+- name: Mastercard
+  ats: workday
+  board: mastercard.wd1.myworkdayjobs.com/CorporateCareers
+  roles: [software, backend, frontend, fullstack, data, ml, devops, mobile, qa]
+- name: PayPal
+  ats: workday
+  board: paypal.wd1.myworkdayjobs.com/jobs
+  roles: [software, backend, frontend, fullstack, data, ml, devops, mobile, qa]
+- name: BlackRock
+  ats: workday
+  board: blackrock.wd1.myworkdayjobs.com/BlackRock_Professional
+  roles: [software, backend, frontend, fullstack, data, qa]
+- name: Zensar
+  ats: oracle
+  board: fa-etvl-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  roles: [software, backend, frontend, fullstack, data, devops, qa]
+- name: JPMorgan Chase
+  ats: oracle
+  board: jpmc.fa.oraclecloud.com/CX_1001
+  roles: [software, backend, frontend, fullstack, data, ml, devops, mobile, qa]
+- name: KPMG Global Services
+  ats: oracle
+  board: ejgk.fa.em2.oraclecloud.com/CX_3
+  roles: [software, backend, frontend, fullstack, data, devops, qa]
+- name: American Express
+  ats: oracle
+  board: egug.fa.us2.oraclecloud.com/CX_1
+  roles: [software, backend, frontend, fullstack, data, ml, mobile, qa]
+- name: Honeywell
+  ats: oracle
+  board: ibqbjb.fa.ocs.oraclecloud.com/Honeywell
+  roles: [software, ml, mobile, qa]
+- name: Hexaware
+  ats: oracle
+  board: fa-etqo-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  roles: [software, backend, frontend, fullstack, data, devops, qa]
+- name: Nokia
+  ats: oracle
+  board: fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  roles: [software, devops, qa]
+- name: Ford
+  ats: oracle
+  board: efds.fa.em5.oraclecloud.com/CX_1
+  roles: [software, mobile]
+- name: Dell
+  ats: oracle
+  board: enterpriseplatform.dell.com/CX_1001
+  roles: [software, backend, frontend, fullstack, devops, qa]
+- name: SBI Card
+  ats: oracle
+  board: edox.fa.ap1.oraclecloud.com/CX_3001
+  roles: [software]
+- name: Perficient
+  ats: oracle
+  board: fa-etqd-saasfaprod1.fa.ocs.oraclecloud.com/CX
+  roles: [software, backend, frontend, fullstack, data, devops, qa]
+- name: Cummins
+  ats: oracle
+  board: fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  roles: [software]
+- name: Emerson
+  ats: oracle
+  board: hdjq.fa.us2.oraclecloud.com/CX_1
+  roles: [software]

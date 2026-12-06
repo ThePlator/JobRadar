@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**Starter company boards**
+- `jobradar boards starter` adds ready-made company job boards for your roles (53 boards, such as Stripe, Databricks, Razorpay, NVIDIA and JPMorgan Chase), so you don't have to find each board's address. Give roles (`jobradar boards starter backend ml`) or let it use your profile's target roles. Boards you already watch are skipped, and your config.yaml comments stay. `--list` shows them without changing anything.
+- `jobradar init` offers them when you aren't watching any boards yet, and turns on freehire.me's search too, so a new setup sees jobs within the first hour.
+
 **Guided setup**
 - `jobradar init` now walks you through setup instead of copying files for you to edit: your AI key (tried once, then saved), your profile from your resume, the roles you want, your graduation year, degree, whether to hide "CSE/IT only" jobs, and your cities. Email alerts, Telegram and Notion are optional extras: email sends a test first, and Telegram logs in and lets you pick channels from a list instead of pasting ids.
 - It writes a short `config.yaml` with only your answers. Run it again any time to change one: it shows your current answers, changes only what you change, asks before saving, and keeps the old file as `config.yaml.bak-<date>`. Your roles go in `profile.yaml` without touching anything else there. `--yes` takes every default without asking.

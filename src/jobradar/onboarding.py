@@ -24,6 +24,8 @@ import yaml
 from pydantic import ValidationError
 
 from jobradar.config import AppConfig, LLMConfig
+from jobradar.sources.boards import starter
+from jobradar.sources.boards.config_edit import EditError
 
 ROLES = [
     "Software Engineer",
@@ -88,6 +90,7 @@ class Answers:
     telegram_chats: list[str | int] | None = None
     email: bool | None = None
     notion: bool | None = None
+    starter_boards: bool = False  # add the starter company boards for the roles
 
 
 # ---- files ------------------------------------------------------------------------------
@@ -165,6 +168,7 @@ def defaults(raw: dict[str, Any], profile: dict[str, Any], this_year: int) -> An
     elif first.get("degree"):
         a.degrees = [str(first["degree"])]
     a.branch_strict = bool(_get(raw, "matching.branch_strict", False))
+    a.starter_boards = not _effective(raw).sources.boards.companies
     locations = _get(raw, "filters.locations")
     if isinstance(locations, list):
         a.locations = [str(x) for x in locations]
@@ -207,6 +211,10 @@ def apply_answers(raw: dict[str, Any], a: Answers) -> dict[str, Any]:
         put("notify.dry_run", not a.email, now.notify.dry_run)
     if a.notion is not None:
         put("notion.enabled", a.notion, now.notion.enabled)
+    if a.starter_boards:
+        put("sources.freehire.enabled", True, now.sources.freehire.enabled)
+        put("sources.freehire.categories", starter.freehire_categories(a.roles),
+            now.sources.freehire.categories)  # fmt: skip
     return new
 
 
@@ -320,6 +328,11 @@ def _questions(ask: Asker, a: Answers) -> None:
     a.locations = _split(
         ask.text("Cities you'd work in, plus Remote (blank: anywhere)", ", ".join(a.locations))
     )
+    count = len(starter.for_roles(a.roles))
+    a.starter_boards = ask.confirm(
+        f"Watch {count} company job boards that hire for these roles, plus freehire.me's search?",
+        a.starter_boards,
+    )
 
 
 async def _add_ons(paths: Paths, ask: Asker, hooks: Hooks, a: Answers, raw: dict[str, Any]) -> None:
@@ -368,21 +381,22 @@ async def _add_ons(paths: Paths, ask: Asker, hooks: Hooks, a: Answers, raw: dict
 
 
 def _save_config(paths: Paths, ask: Asker, raw: dict[str, Any], new: dict[str, Any],
-                 yes: bool) -> None:  # fmt: skip
+                 yes: bool) -> bool:  # fmt: skip
+    """Write the answers; False when they weren't saved (invalid, or the user said no)."""
     try:
         AppConfig.model_validate(new)
     except ValidationError as e:
         ask.say(f"✗ config.yaml not changed, an answer isn't valid: {e.errors()[0]['msg']}")
-        return
+        return False
     body = yaml.safe_dump(new, sort_keys=False, allow_unicode=True, width=100)
     if not paths.config.is_file():
         paths.config.parent.mkdir(parents=True, exist_ok=True)
         paths.config.write_text(CONFIG_HEADER + body, encoding="utf-8")
         ask.say(f"+ wrote {paths.config}")
-        return
+        return True
     if new == raw:
         ask.say(f"✓ {paths.config} already has these answers")
-        return
+        return True
     backup = paths.config.with_name(f"{paths.config.name}.bak-{_stamp()}")
     if not yes and not ask.confirm(
         f"Save the changes to {paths.config}? Its comments aren't kept; the old file is "
@@ -390,10 +404,11 @@ def _save_config(paths: Paths, ask: Asker, raw: dict[str, Any], new: dict[str, A
         True,
     ):
         ask.say("config.yaml not changed.")
-        return
+        return False
     shutil.copyfile(paths.config, backup)
     paths.config.write_text(CONFIG_HEADER + body, encoding="utf-8")
     ask.say(f"✓ saved {paths.config} (old one: {backup.name})")
+    return True
 
 
 async def guided_setup(
@@ -413,10 +428,29 @@ async def guided_setup(
     if not yes:
         _questions(ask, a)
         await _add_ons(paths, ask, hooks, a, raw)
-    _save_config(paths, ask, raw, apply_answers(raw, a), yes)
+    saved = _save_config(paths, ask, raw, apply_answers(raw, a), yes)
+    if saved and a.starter_boards:
+        _add_boards(paths.config, ask, a.roles)
     if paths.profile.is_file() and set_roles(paths.profile, a.roles):
         ask.say(f"✓ target roles saved in {paths.profile}")
     return a
+
+
+def _add_boards(config: Path, ask: Asker, roles: list[str]) -> None:
+    text = config.read_text(encoding="utf-8")
+    try:
+        new, added, _ = starter.add_starters(text, starter.for_roles(roles))
+    except EditError as e:
+        ask.say(f"! Starter boards not added: {e}. `jobradar boards starter` tries again.")
+        return
+    try:
+        AppConfig.model_validate(yaml.safe_load(new))
+    except ValidationError as e:
+        ask.say(f"! Starter boards not added: {e.errors()[0]['msg']}")
+        return
+    if added:
+        config.write_text(new, encoding="utf-8")
+        ask.say(f"✓ watching {len(added)} company boards (`jobradar boards` lists them)")
 
 
 def _carry(before: Answers, after: Answers) -> Answers:

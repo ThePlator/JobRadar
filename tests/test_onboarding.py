@@ -167,6 +167,7 @@ async def test_yes_takes_defaults_and_leaves_a_set_up_config_alone(tmp_path: Pat
     p.config.parent.mkdir(parents=True)
     original = (
         "# my notes\nsources:\n  telegram:\n    enabled: true\n    chats: [-100123]\n"
+        "  boards:\n    greenhouse:\n      Stripe: stripe\n"
         "filters:\n  batch_years: [2025, 2026]\n  degrees: [B.Tech]\n  locations: []\n"
         "matching:\n  branch_strict: true\n"
     )
@@ -274,3 +275,25 @@ def test_set_roles_appends_preferences_when_missing(tmp_path: Path) -> None:
 )
 def test_parse_roles(text: str, roles: list[str]) -> None:
     assert parse_roles(text) == roles
+
+
+async def test_a_new_user_gets_starter_boards_and_freehire(tmp_path: Path) -> None:
+    p = paths(tmp_path)
+    ask = Script(gemini_api_key="k", pick_numbers="6")  # Machine Learning Engineer
+
+    await guided_setup(p, ask, FakeHooks().hooks(), this_year=2026)
+
+    cfg = load_config(p.config)
+    names = {ref.name for ref in cfg.sources.boards.companies}
+    assert "Sarvam AI" in names and "Meesho" in names
+    assert cfg.sources.freehire.enabled
+    assert cfg.sources.freehire.categories == []  # ML has no freehire category: search all
+    assert any(q.startswith("Watch ") for q in ask.asked)
+
+
+async def test_starter_boards_can_be_declined(tmp_path: Path) -> None:
+    p = paths(tmp_path)
+    await guided_setup(p, Script(gemini_api_key="k", watch=False), FakeHooks().hooks(),
+                       this_year=2026)  # fmt: skip
+    cfg = load_config(p.config)
+    assert cfg.sources.boards.companies == [] and not cfg.sources.freehire.enabled
