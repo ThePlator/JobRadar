@@ -18,7 +18,7 @@ Job hunting means checking dozens of company career pages every day, and if you 
 
 JobRadar fixes that:
 
-- **Straight from the source.** The company boards you pick are read through their public job APIs every 20 to 30 minutes, so a new posting reaches you minutes after it goes up, not when someone reposts it. `jobradar boards add <careers link>` adds one. Hiring-drive pages are checked every few hours (robots.txt obeyed).
+- **Straight from the source.** The company boards you pick are read through their public job APIs every 20 to 30 minutes, so a new posting reaches you minutes after it goes up, not when someone reposts it. `jobradar boards starter` adds ready-made boards for your roles; `jobradar boards add <careers link>` adds one more. Hiring-drive pages are checked every few hours (robots.txt obeyed).
 - **And from the groups.** Telegram channels are watched in real time, with backfill on first run, and you can forward any job by email.
 - **One job, one row.** A job posted in 10 groups, or one role posted for three cities, shows up once, with a "Seen In" count.
 - **Ranked by fit.** Each job is checked against your profile: are you eligible, is it a role you want, do your skills cover it, does the location work. Code turns the answers into a 0–100 Match Score with a reason: *Good fit · 82 · eligible ✓ · Python, SQL ✓ · missing Docker · Remote ✓*.

@@ -686,6 +686,56 @@ def boards_add(
     )
 
 
+@boards_app.command("starter")
+def boards_starter(
+    roles: Annotated[
+        list[str] | None,
+        typer.Argument(
+            help="Roles, e.g. backend data (or Backend Engineer). Default: your profile's "
+            "target_roles."
+        ),
+    ] = None,
+    show: Annotated[bool, typer.Option("--list", help="Only list them; change nothing.")] = False,
+) -> None:
+    """Add ready-made company boards that hire for your roles (boards you have are skipped)."""
+    from jobradar.config import load_config
+    from jobradar.profile import load_profile
+    from jobradar.sources.boards import starter
+    from jobradar.sources.boards.config_edit import EditError
+
+    settings = _settings()
+    if not roles:
+        try:
+            prefs = load_profile(settings.config.matching.profile_path).get("preferences") or {}
+        except ConfigError:
+            prefs = {}
+        roles = [str(r) for r in prefs.get("target_roles") or []] or ["software"]
+    boards = starter.for_roles(roles)
+    keys = sorted({starter.role_key(r) for r in roles})
+    typer.echo(f"{len(boards)} starter boards for {', '.join(keys)}:")
+    if show:
+        for b in boards:
+            typer.echo(f"  {b.name} ({b.ats})")
+        return
+    before = CONFIG_PATH.read_text()
+    try:
+        after, added, already = starter.add_starters(before, boards)
+    except EditError as e:
+        _fail(str(e))
+        raise
+    CONFIG_PATH.write_text(after)
+    try:
+        load_config(CONFIG_PATH)
+    except ConfigError as e:
+        CONFIG_PATH.write_text(before)  # put it back exactly as it was
+        _fail(f"config.yaml left as it was: {e}")
+    for name in added:
+        typer.secho(f"  + {name}", fg="green")
+    typer.echo(f"Added {len(added)}; {len(already)} you already watch.")
+    if added:
+        typer.echo("They're read at the next `jobradar run` (restart it if it's running).")
+
+
 @boards_app.command("remove")
 def boards_remove(
     board: Annotated[str, typer.Argument(help="Its name, board name, or link.")],
