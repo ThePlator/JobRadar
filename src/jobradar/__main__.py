@@ -332,8 +332,12 @@ def extract(
 def resume(
     job_id: Annotated[
         str | None,
-        typer.Argument(help="Job ID from Notion's Job ID column (the first 8 characters do)."),
+        typer.Argument(
+            help="Job ID (the first 8 characters do), or `review` followed by a job ID or a "
+            "company to have that job's resume reviewed."
+        ),
     ] = None,
+    review_target: Annotated[str | None, typer.Argument(hidden=True)] = None,
     plain: Annotated[
         bool, typer.Option("--plain", help="Use profile.yaml as written: no tailoring.")
     ] = False,
@@ -341,8 +345,24 @@ def resume(
         str | None, typer.Option(help="Template name or path to a .tex.j2 file.")
     ] = None,
 ) -> None:
-    """Build a resume for a job now (a new version), or with no job, preview your profile."""
+    """Build a resume for a job now (a new version), or with no job, preview your profile.
+
+    `jobradar resume review <job ID or company>` has a panel of five AI reviewers read that
+    job's latest resume (only when you ask: 5 AI calls) and say what to fix, quoting it.
+    """
     import json
+
+    if job_id == "review":
+        if not review_target:
+            _fail("Which job? `jobradar resume review <job ID or company>`, e.g. "
+                  "`jobradar resume review stripe`.")  # fmt: skip
+            return
+        _review(review_target)
+        return
+    if review_target is not None:
+        _fail(
+            f"Unexpected {review_target!r}: did you mean `jobradar resume review {review_target}`?"
+        )
 
     from jobradar import app as application
     from jobradar.llm import LLM
@@ -416,6 +436,140 @@ def resume(
         typer.echo("Notion's Resume column updates when `jobradar run` is running.")
 
     _run(build())
+
+
+def _pick_job(repo: Any, target: str) -> str:
+    """A job id from an id prefix or a company name (asks which, when there are several)."""
+    if matches := repo.jobs_with_prefix(target.strip().lower()):
+        if len(matches) == 1:
+            return str(matches[0])
+        _fail(f"{len(matches)} jobs start with {target!r}; give more characters.")
+    jobs = repo.jobs_at_company(target)
+    if not jobs:
+        _fail(
+            f"No job with ID or company {target!r}. Job IDs are on each job's page and in "
+            "`jobradar` emails."
+        )
+    if len(jobs) == 1:
+        return str(jobs[0][0])
+    versions = {jid: (a.version if (a := repo.latest_artifact(jid)) else 0) for jid, _, _ in jobs}
+    jobs = sorted(jobs, key=lambda j: versions[j[0]] == 0)  # ones with a resume first
+    for n, (jid, company, role) in enumerate(jobs, 1):
+        has = f"resume v{versions[jid]}" if versions[jid] else "no resume yet"
+        typer.echo(f"  {n:>2}. {role or 'Unknown role'} at {company}  ({jid[:8]}, {has})")
+    choice = typer.prompt("Which one", type=int)
+    if not 1 <= choice <= len(jobs):
+        _fail("No job with that number.")
+    return str(jobs[choice - 1][0])
+
+
+def _review(target: str) -> None:
+    """`jobradar resume review <job>`: the panel's review of that job's latest resume."""
+    from jobradar import app as application
+    from jobradar.llm import LLM
+    from jobradar.profile import load_profile
+    from jobradar.queue.tasks import Defer, PermanentError, RetryableError
+    from jobradar.resume import review as panel
+    from jobradar.resume.ats import pdf_text
+    from jobradar.resume.build import ResumeBuilder
+
+    settings = _settings()
+    repo, queue = application.open_store()
+    job_id = _pick_job(repo, target)
+    job = repo.get_job(job_id)
+    has_key = not settings.missing("llm")
+    llm = LLM(settings, repo) if has_key else None
+    latest = repo.latest_artifact(job_id)
+    usable = (
+        latest is not None and bool(latest.local_path) and Path(latest.local_path or "").is_file()
+    )
+
+    async def go() -> None:
+        artifact = latest
+        if artifact is None or not usable:
+            typer.echo("No resume for this job yet: building one first…")
+            try:
+                artifact = await ResumeBuilder(settings, repo, queue, llm).build_job(job_id)
+            except PermanentError as e:
+                _fail(str(e))
+                return
+        pdf = Path(artifact.local_path or "")
+        profile = load_profile(settings.config.matching.profile_path)
+        if has_key:
+            typer.echo("Five reviewers are reading it (5 AI calls, about half a minute)…")
+        try:
+            result = await panel.review_resume(
+                repo,
+                artifact,
+                profile,
+                llm,
+                settings.config.llm.writer_model,
+                pdf_text(pdf),
+                panel.pdf_pages(pdf),
+            )
+        except Defer:
+            _fail(
+                "Today's AI budget is used up (llm.daily_budget_inr), so the reviewers can't "
+                "run until midnight. The code checks need no AI: try again tomorrow."
+            )
+            return
+        except RetryableError as e:
+            _fail(
+                f"The AI is busy right now ({str(e).splitlines()[0][:120]}). Try again in a minute."
+            )
+            return
+        role = (job.role if job else None) or "this job"
+        company = f" at {job.company}" if job and job.company else ""
+        _print_review(result, f"{role}{company}", has_key)
+
+    _run(go())
+
+
+def _print_review(r: Any, title: str, reviewed: bool) -> None:
+    typer.secho(f"\nResume v{r.version} for {title}", bold=True)
+    typer.echo(f"  {r.pdf}")
+    if r.score is not None:
+        typer.secho(
+            f"\nScore {r.score:g}/10",
+            bold=True,
+            fg="green" if r.score >= 7.5 else "yellow" if r.score >= 6 else "red",
+        )
+        typer.echo("  " + ", ".join(f"{name} {score:g}" for name, score in r.scores.items()))
+    if r.blockers or any(f.severity == "blocker" for f in r.findings):
+        typer.secho("\nFix before you apply:", fg="red", bold=True)
+        for b in r.blockers:
+            typer.echo(f"  ✗ {b}")
+    for f in r.findings:
+        color = {"blocker": "red", "major": "yellow"}.get(f.severity)
+        typer.secho(f"\n● {f.severity} · {', '.join(f.reviewers)}", fg=color, bold=True)
+        typer.echo(f'  "{f.quote}"')
+        typer.echo(f"  Problem: {f.problem}")
+        typer.echo(f"  Fix: {f.fix}")
+    if r.skills_hidden:
+        typer.echo(
+            "\nYou have these, but the resume doesn't show them: " + ", ".join(r.skills_hidden)
+        )
+    if r.skills_missing:
+        typer.echo(
+            "The job asks for these and your profile doesn't list them (add them to "
+            "profile.yaml only if they're true): " + ", ".join(r.skills_missing)
+        )
+    if r.verdicts:
+        typer.secho("\nIn one line each:", bold=True)
+        for name, verdict in r.verdicts.items():
+            typer.echo(f"  {name}: {verdict}")
+    for note in r.notes:
+        typer.secho(f"! {note}", fg="yellow")
+    if r.dropped:
+        typer.secho(f"({r.dropped} comment(s) left out: they didn't quote the resume)", dim=True)
+    if not reviewed:
+        typer.secho(
+            "\nOnly the code checks ran: the reviewers need an AI key. Add "
+            "GEMINI_API_KEY to .env (see docs/SETUP.md).",
+            fg="yellow",
+        )
+    elif not r.findings and not r.blockers:
+        typer.secho("\nNothing to change: the panel is happy with it.", fg="green")
 
 
 def _ats_report(report: dict[str, Any]) -> None:

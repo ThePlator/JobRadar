@@ -100,7 +100,8 @@ On every start, JobRadar catches up on Telegram posts it missed, re-scores open 
 | `jobradar replies --check` | Read the inbox now for "I applied" / "Not interested" / "I followed up" button emails and update the jobs |
 | `jobradar followups` | Jobs you set to Applied: days without a reply and when a follow-up draft is due (`--now` emails the due ones) |
 | `jobradar profile import <file>` | Make `config/profile.yaml` from your resume (see [First-time setup](#first-time-setup)) |
-| `jobradar resume <job_id>` | *Not built yet (v0.3)*: rebuild a tailored resume |
+| `jobradar resume <job_id>` | Build a tailored resume for that job (a new version) |
+| `jobradar resume review <job ID or company>` | Have a panel of five AI reviewers read that job's latest resume and say what to fix (see below) |
 | `jobradar doctor` | Checks the setup, one line each with the fix for anything wrong: config, AI key (one tiny call per model), today's AI spend, profile, LaTeX for resume PDFs, the browser for JavaScript pages, and email, Telegram and Notion when they're on, and the dashboard port and phone address. `✗` must be fixed (it exits 1, so it works as a Docker health check); `!` is optional. `--quick` skips the checks that go over the network |
 
 Prefix each with `uv run`, e.g. `uv run jobradar stats --days 3`.
@@ -135,6 +136,17 @@ Builds your profile as written into `output/profile_preview.pdf` (and `.tex`), t
 uv run jobradar resume a7321a04
 ```
 Builds a tailored resume for that job (the first 8 characters of its Job ID in Notion) as a new version, e.g. `output/Salesforce_SoftwareEngineeringMTS_20261014_v1.pdf` with its `.tex`. Prints anything the checker undid ("kept your wording: …"), the same text check, and how many of the job's skills that you have are on the page. `--plain` skips tailoring; `--template path/to/your.tex.j2` uses another layout. JobRadar also builds one by itself when a job first scores 85+ (`scoring.auto_resume_above`, at most `resume.max_per_day`) and when you set a job to Shortlisted.
+
+```bash
+uv run jobradar resume review a7321a04
+uv run jobradar resume review stripe
+```
+A review of that job's latest resume, only when you ask (it never runs by itself). Give the job's ID (the first characters do) or a company: with several jobs there, it lists them, the ones with a resume first, and asks which. A job with no resume gets one built first.
+
+- **Code checks first, free:** still one page, what hiring software reads from the PDF, the job's skills you have that the resume doesn't show, and the ones it asks for that your profile doesn't list.
+- **Then five reviewers**, one AI call each, at the same time (about half a minute): a recruiter, a tech lead, an ATS and keyword check, a devil's advocate and an impact editor. Their scores are weighted into one score out of 10 (the tech lead counts most).
+- **Every finding quotes your resume exactly**, with the problem and the fix; a comment that doesn't quote the resume is left out. Blockers come first.
+- Your name, email, phone and links are cut from the text before any reviewer sees it. Asking again about the same resume costs no AI calls (the answers are kept). The 5 calls count toward `llm.daily_budget_inr`; when it's used up, it says so. With no AI key, only the code checks run.
 
 ### `jobradar stats`
 

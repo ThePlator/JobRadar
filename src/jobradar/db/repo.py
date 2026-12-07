@@ -344,6 +344,36 @@ class Repo:
                 {"id": job_id, "status": status.value, "reason": reason, "now": self._now()},
             )
 
+    def save_review(self, job_id: str, artifact_id: int | None, result_json: str) -> None:
+        with Session(self.engine) as s:
+            s.add(models.ResumeReview(job_id=job_id, artifact_id=artifact_id,
+                                      result_json=result_json, created_at=self._now()))  # fmt: skip
+            s.commit()
+
+    def latest_review(self, job_id: str) -> models.ResumeReview | None:
+        with Session(self.engine) as s:
+            query = (
+                select(models.ResumeReview)
+                .where(models.ResumeReview.job_id == job_id)
+                .order_by(col(models.ResumeReview.id).desc())
+            )
+            return s.exec(query).first()
+
+    def jobs_at_company(self, name: str, limit: int = 10) -> list[tuple[str, str, str]]:
+        """(id, company, role) of jobs whose company contains this text, newest first."""
+        words = " ".join(name.split())
+        if len(words) < 2:
+            return []
+        with self._tx() as c:
+            rows = c.execute(
+                text(
+                    "SELECT id, company, role FROM job WHERE company LIKE :name ESCAPE '\\' "
+                    "ORDER BY created_at DESC LIMIT :limit"
+                ),
+                {"name": "%" + re.sub(r"([%_\\])", r"\\\1", words) + "%", "limit": limit},
+            ).all()
+        return [(str(r[0]), str(r[1] or ""), str(r[2] or "")) for r in rows]
+
     def latest_artifact(self, job_id: str, kind: str = "resume") -> Artifact | None:
         with Session(self.engine) as s:
             query = (
