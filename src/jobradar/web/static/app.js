@@ -279,6 +279,47 @@
       toast(out.message);
       watchBuild(id, out.count, "");
     });
+    // ---- resume review: queue it, then reload when the new review is saved ----
+    const watchReview = (id, before) => {
+      const started = Date.now();
+      const tick = async () => {
+        try {
+          const now = await (await fetch(`/api/jobs/${encodeURIComponent(id)}/review`)).json();
+          if (now.review && String(now.review) !== String(before) && !now.running) {
+            reloadWith("Review ready.", null);
+            return;
+          }
+          if (!now.running && Date.now() - started > 20000) {
+            toast("The review didn't finish. Check `jobradar run`'s log for why.", null, true);
+            document.querySelectorAll("[data-reviewing]").forEach((el) => { el.hidden = true; });
+            document.querySelectorAll("[data-review-form] button").forEach((b) => { b.disabled = false; });
+            return;
+          }
+        } catch { /* the server restarted: keep trying */ }
+        if (Date.now() - started < 15 * 60 * 1000) setTimeout(tick, 4000);
+      };
+      setTimeout(tick, 4000);
+    };
+    document.addEventListener("submit", async (e) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches("[data-review-form]")) return;
+      e.preventDefault();
+      const box = form.closest("[data-review]");
+      box.querySelectorAll("[data-review-form] button").forEach((b) => { b.disabled = true; });
+      const out = await send(form.getAttribute("action"), Object.fromEntries(new FormData(form)));
+      if (!out.ok) {
+        box.querySelectorAll("[data-review-form] button").forEach((b) => { b.disabled = false; });
+        toast(out.message, null, true);
+        return;
+      }
+      box.querySelector("[data-reviewing]").hidden = false;
+      toast(out.message);
+      watchReview(box.dataset.id, box.dataset.reviewId);
+    });
+    const reviewBox = document.querySelector("[data-review]");
+    if (reviewBox && !reviewBox.querySelector("[data-reviewing]").hidden) {
+      watchReview(reviewBox.dataset.id, reviewBox.dataset.reviewId);
+    }
     const panel = document.querySelector("[data-resumes]");
     if (panel && !panel.querySelector("[data-building]").hidden) {
       watchBuild(panel.dataset.id, Number(panel.dataset.count), "");

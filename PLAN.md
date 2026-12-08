@@ -477,7 +477,7 @@ Plan: the review only runs when you ask. Issues #135, #136, #137.
 
 - [x] `jobradar resume review <job ID or company>`: code checks, five reviewers in parallel, findings must quote the resume, weighted score, saved per job (#135)
 - [x] `--apply`: fix and review again, at most 2 rounds, facts always checked in code (#136)
-- [ ] **Review this resume** on the job page (#137)
+- [x] **Review this resume** on the job page (#137)
 
 ---
 

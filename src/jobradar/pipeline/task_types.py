@@ -23,6 +23,7 @@ DIGEST = "digest"  # summary email at each notify.digest_times slot (key: local 
 BUILD_RESUME = (
     "build_resume"  # job -> tailored one-page PDF (payload why: auto | shortlisted | manual)
 )
+REVIEW_RESUME = "review_resume"  # job -> panel review of its latest resume (payload apply: bool)
 NOTION_UPSERT = "notion_upsert"  # job -> page properties
 NOTION_BODY = "notion_body"  # job -> page body (agent toggle)
 

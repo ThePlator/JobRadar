@@ -38,6 +38,7 @@ from jobradar.pipeline.task_types import (
     PAGES_TICK,
     PROCESS_MESSAGE,
     REPLY_CHECK,
+    REVIEW_RESUME,
     SEND_ALERTS,
 )
 from jobradar.profile import compact_profile, load_profile, profile_version, skill_warnings
@@ -47,6 +48,7 @@ from jobradar.providers.skills_rule import SkillsRule
 from jobradar.queue.tasks import TaskQueue
 from jobradar.queue.worker import Handler, Worker
 from jobradar.resume.build import ResumeBuilder
+from jobradar.resume.review import ReviewTask
 from jobradar.sinks import notion
 from jobradar.sinks.company_replies import CompanyReplies
 from jobradar.sinks.digest import Digest
@@ -238,6 +240,10 @@ class Pipeline:
             handlers[NOTION_POLL] = self.status_sync.poll
         if self.resumes is not None:
             handlers[BUILD_RESUME] = self.resumes.build
+            if llm is not None:  # the job page's "Review this resume"
+                reviewer = ReviewTask(repo, self.resumes, llm, llm_config.writer_model,
+                                      settings.config.matching.profile_path)  # fmt: skip
+                handlers[REVIEW_RESUME] = reviewer.run
         boards = settings.config.sources.boards
         self.boards: BoardWatcher | None = None
         if boards.enabled and boards.companies:

@@ -38,7 +38,7 @@ from jobradar.config import ConfigError, Settings, config_path
 from jobradar.db.repo import Repo
 from jobradar.llm import LLM
 from jobradar.pipeline import status_rules as rules
-from jobradar.pipeline.task_types import BUILD_RESUME
+from jobradar.pipeline.task_types import BUILD_RESUME, REVIEW_RESUME
 from jobradar.profile import add_skill, load_profile, resume_problems
 from jobradar.queue.tasks import TaskQueue
 from jobradar.sinks.digest import build_digest, gather
@@ -358,6 +358,47 @@ def create_app(
                                  "count": len(repo.artifacts_of(job.id))},
                                 status_code=200 if ok else 409)  # fmt: skip
         return RedirectResponse(safe_next(fields.get("next")), status_code=303)
+
+    @app.post("/jobs/{job_id}/review")
+    async def review_resume(request: Request, job_id: str) -> Response:
+        """Queue the panel's review of this job's latest resume ("apply": also fix it)."""
+        fields = await checked_form(request)
+        job = repo.get_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=404)
+        apply = fields.get("apply") == "1"
+        if missing := settings.missing("llm"):
+            message, ok = (f"The reviewers need an AI key: add {missing[0]} to .env, then "
+                           "restart jobradar run."), False  # fmt: skip
+        elif not config.resume.enabled:
+            message, ok = "Resumes are off (resume.enabled in config.yaml).", False
+        elif repo.task_waiting(REVIEW_RESUME, job.id):
+            message, ok = "A review of this resume is already running.", False
+        else:
+            queue.enqueue(REVIEW_RESUME, job.id, {"apply": apply})
+            nudge()
+            ok = True
+            message = (
+                "Fixing and reviewing again (up to 2 rounds, a few minutes)…"
+                if apply
+                else "Five reviewers are reading it (about a minute)…"
+            )
+        log.info("your dashboard review", extra={"job_id": job_id[:10], "ok": ok, "apply": apply})
+        if request.headers.get("x-jobradar-token"):
+            latest = repo.latest_review(job.id)
+            return JSONResponse({"ok": ok, "message": message,
+                                 "review": latest.id if latest else None},
+                                status_code=200 if ok else 409)  # fmt: skip
+        return RedirectResponse(safe_next(fields.get("next")), status_code=303)
+
+    @app.get("/api/jobs/{job_id}/review")
+    def review_state(job_id: str) -> JSONResponse:
+        """The latest review's id and whether one is running: the page polls this."""
+        latest = repo.latest_review(job_id)
+        return JSONResponse({
+            "review": latest.id if latest else None,
+            "running": repo.task_waiting(REVIEW_RESUME, job_id),
+        })  # fmt: skip
 
     @app.get("/api/jobs/{job_id}/resumes")
     def resumes(job_id: str) -> JSONResponse:
