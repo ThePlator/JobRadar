@@ -379,6 +379,30 @@ footer p { margin: 0; }
 @keyframes zz { 0% { opacity: 0; transform: translate(0, 6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
 @keyframes heart { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -110px) scale(1.1) rotate(var(--rot)); } }
 
+/* A second opinion: a review card in the dashboard's language (score, quoted notes, fixes). */
+.second { display: grid; grid-template-columns: .85fr 1.15fr; gap: 64px; align-items: center; }
+.second-copy p { color: var(--muted); max-width: 46ch; }
+.second-copy p b { color: var(--ink); }
+.review-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); display: grid; gap: 14px; min-width: 0; }
+.rc-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.rc-score { margin: 0; font: 800 18px var(--display); color: var(--muted); }
+.rc-score b { font-size: 52px; line-height: 1; color: #b7791f; letter-spacing: -.03em; }
+.rc-who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-who li { font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.rc-note { border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 14px; background: color-mix(in srgb, var(--page) 70%, var(--card)); }
+.rc-note.major { border-left-color: #d69e2e; }
+.rc-note p { margin: 6px 0 0; font-size: 14.5px; }
+.rc-meta { display: flex; align-items: center; gap: 10px; margin: 0 !important; font-size: 12.5px !important; color: var(--muted); }
+.rc-meta span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 1px 8px; border-radius: 999px; background: var(--line); color: var(--ink); }
+.major .rc-meta span { background: #fdf0c8; color: #8a5a00; }
+.rc-note blockquote { margin: 6px 0 0; padding: 6px 10px; border-left: 2px solid var(--accent); background: var(--card); border-radius: 0 6px 6px 0; font-size: 14px; }
+.rc-missing { margin: 0; font-size: 14px; color: var(--muted); }
+.rc-missing b { color: var(--strike); }
+.rc-actions { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.rc-btn { font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 10px; background: var(--accent); color: var(--on-ink); }
+.rc-btn.quiet { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+@media (max-width: 880px) { .second { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
 /* What's coming: an Indian Railways departure board in amber LED dots, and the
    station announcement for the row you pick. The board is the one loud thing here. */
 .coming-head p { color: var(--muted); max-width: 60ch; }
