@@ -88,7 +88,16 @@
   // ---- light / dark -----------------------------------------------------------------------
   const themeBtn = $("#themeBtn"), root = document.documentElement;
   const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  const syncTheme = () => { themeBtn.setAttribute("aria-pressed", String(dark())); themeBtn.title = dark() ? "Switch to light" : "Switch to dark"; };
+  // The alert emails are pages of their own (iframes): give them the page's theme too.
+  const frameTheme = (f) => { try { f.contentDocument.documentElement.dataset.theme = dark() ? "dark" : "light"; } catch { /* not loaded yet */ } };
+  $$("iframe").forEach((f) => {
+    f.addEventListener("load", () => frameTheme(f));
+    if (f.contentDocument?.readyState === "complete") frameTheme(f);  // loaded before this ran
+  });
+  const syncTheme = () => {
+    themeBtn.setAttribute("aria-pressed", String(dark())); themeBtn.title = dark() ? "Switch to light" : "Switch to dark";
+    $$("iframe").forEach(frameTheme);
+  };
   themeBtn.addEventListener("click", () => {
     root.dataset.theme = dark() ? "light" : "dark";
     try { localStorage.setItem("jr-theme", root.dataset.theme); } catch { /* private mode: just this visit */ }

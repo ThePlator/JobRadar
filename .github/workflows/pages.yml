@@ -34,6 +34,12 @@ jobs:
           sed -i -e "s|href=\"styles.css\"|href=\"styles.css?v=$css\"|" \
                  -e "s|src=\"app.js\"|src=\"app.js?v=$js\"|" site/index.html
           grep -q "styles.css?v=$css" site/index.html && grep -q "app.js?v=$js" site/index.html
+          # The alert emails shown in iframes too, or a visitor keeps an old copy's colours.
+          for f in site/assets/email-*.html; do
+            name=$(basename "$f"); v=$(sha256sum "$f" | cut -c1-10)
+            sed -i "s|src=\"assets/$name\"|src=\"assets/$name?v=$v\"|" site/index.html
+            grep -q "assets/$name?v=$v" site/index.html
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
