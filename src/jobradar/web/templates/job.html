@@ -88,7 +88,7 @@
         </button>
       </form>
     </div>
-    <p class="building faint small" data-building {% if not job.building %}hidden{% endif %}><span class="spin"></span>Building: tailoring, compiling and checking it. This page updates when it's ready (about a minute while <code>jobradar run</code> is running).</p>
+    <p class="building faint small" data-building {% if not job.building %}hidden{% endif %}><span class="spin"></span><span>Building: tailoring, compiling and checking it. This page updates when it's ready (about a minute while <code>jobradar run</code> is running).</span></p>
     {% if job.files %}
     <ul class="resume-list">
       {% for f in job.files %}
@@ -118,6 +118,69 @@
     {% elif not job.building %}
     <p class="faint">No resume built for this job yet. JobRadar builds one automatically for strong matches and anything you shortlist.</p>
     {% endif %}
+
+    {% set r = job.review %}
+    <div class="review" data-review data-id="{{ job.card.id }}" data-review-id="{{ r.id if r else '' }}">
+      <div class="review-head">
+        <h3>Resume review</h3>
+        {% if job.can_review %}
+        <div class="review-actions">
+          {% if r and r.current and (r.findings or r.skills_hidden) %}
+          <form method="post" action="/jobs/{{ job.card.id }}/review" data-review-form>
+            <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="next" value="{{ request.url.path }}"><input type="hidden" name="apply" value="1">
+            <button type="submit" class="btn" {% if job.reviewing %}disabled{% endif %}>Apply fixes</button>
+          </form>
+          {% endif %}
+          <form method="post" action="/jobs/{{ job.card.id }}/review" data-review-form>
+            <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="next" value="{{ request.url.path }}"><input type="hidden" name="apply" value="0">
+            <button type="submit" class="btn {{ 'quiet' if r else '' }}" {% if job.reviewing %}disabled{% endif %}>{{ 'Review again' if r else 'Review this resume' }}</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+      <p class="building faint small" data-reviewing {% if not job.reviewing %}hidden{% endif %}><span class="spin"></span><span>Five reviewers are reading it (fixing takes a few minutes more). This page updates when it's done, while <code>jobradar run</code> is running.</span></p>
+      {% if not job.can_review %}
+      <p class="faint small">The reviewers need an AI key: add <code>GEMINI_API_KEY</code> to <code>.env</code>, then restart <code>jobradar run</code>.</p>
+      {% elif not r and not job.reviewing %}
+      <p class="faint small">A recruiter, a tech lead, a keyword check, a devil's advocate and an impact editor read the latest resume for this job and say what to fix, quoting it. Only when you ask: 5 AI calls. <b>Apply fixes</b> then rewrites it from your profile and checks again.</p>
+      {% endif %}
+      {% if r %}
+      {% if not r.current %}<p class="notice">This review read version {{ r.version }}; there's a newer version. Review it again to see where it stands.</p>{% endif %}
+      <div class="review-score">
+        {% if r.score is not none %}<p class="score-big {{ 'good' if r.score >= 7.5 else 'fair' if r.score >= 6 else 'poor' }}"><b>{{ r.score }}</b><span>/10</span></p>{% endif %}
+        <div>
+          <p class="faint small">Version {{ r.version }} · {{ r.at }}{% if r.blocking %} · <span class="bad-text">{{ r.blocking }} to fix before you apply</span>{% endif %}</p>
+          {% if r.scores %}<ul class="chips">{% for name, s in r.scores %}<li>{{ name }} {{ s }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+      {% if r.blockers %}<ul class="review-blockers">{% for b in r.blockers %}<li><svg class="i xs"><use href="#i-x"/></svg>{{ b }}</li>{% endfor %}</ul>{% endif %}
+      {% if r.findings %}
+      <ol class="findings">
+        {% for f in r.findings %}
+        <li class="finding sev-{{ f.severity }}">
+          <p class="finding-meta"><span class="sev">{{ f.severity }}</span><span class="faint small">{{ f.reviewers|join(', ') }}</span></p>
+          <blockquote>{{ f.quote }}</blockquote>
+          <p><b>Problem:</b> {{ f.problem }}</p>
+          <p><b>Fix:</b> {{ f.fix }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+      {% elif r.score is not none and not r.blockers %}
+      <p class="ats-line ok"><svg class="i xs"><use href="#i-check"/></svg>Nothing to change: the panel is happy with it.</p>
+      {% endif %}
+      {% if r.skills_hidden or r.skills_missing %}
+      <div class="skills">
+        {% if r.skills_hidden %}<p class="small"><b>You have these, the resume doesn't show them</b></p><ul class="chips">{% for k in r.skills_hidden %}<li class="maybe">{{ k }}</li>{% endfor %}</ul>{% endif %}
+        {% if r.skills_missing %}<p class="small"><b>The job asks, your profile doesn't list them</b> <span class="faint">(add them only if they're true)</span></p><ul class="chips">{% for k in r.skills_missing %}<li class="no">{{ k }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endif %}
+      {% if r.verdicts %}
+      <details class="verdicts"><summary>What each reviewer thought</summary><ul>{% for name, v in r.verdicts %}<li><b>{{ name }}:</b> {{ v }}</li>{% endfor %}</ul></details>
+      {% endif %}
+      {% for n in r.notes %}<p class="faint small">{{ n }}</p>{% endfor %}
+      {% if r.dropped %}<p class="faint small">{{ r.dropped }} comment{{ '' if r.dropped == 1 else 's' }} left out: they didn't quote the resume.</p>{% endif %}
+      {% endif %}
+    </div>
   </section>
 
   {% if job.draft %}

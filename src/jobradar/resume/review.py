@@ -322,3 +322,48 @@ async def apply_review(
         if not blocking(current):
             break
     return rounds
+
+
+# ---- the dashboard's button: a queued task ----------------------------------------------
+
+
+def usable_pdf(artifact: Artifact | None) -> Path | None:
+    if artifact is None or not artifact.local_path:
+        return None
+    pdf = Path(artifact.local_path)
+    return pdf if pdf.is_file() else None
+
+
+class ReviewTask:
+    """Runs REVIEW_RESUME for the dashboard: reviews the job's latest resume (building one
+    first if there's none) and, with `apply`, fixes and reviews again. Results are saved by
+    review_resume, where the job page reads them."""
+
+    def __init__(self, repo: Repo, builder: Any, llm: LLM, model: str, profile_path: Path) -> None:
+        self.repo, self.builder, self.llm, self.model = repo, builder, llm, model
+        self.profile_path = profile_path
+
+    async def run(self, task: Any) -> None:
+        from jobradar.config import ConfigError
+        from jobradar.profile import load_profile
+        from jobradar.queue.tasks import PermanentError
+        from jobradar.resume.ats import pdf_text
+
+        job_id = str(task.key)
+        try:
+            profile = load_profile(self.profile_path)
+        except ConfigError as e:
+            raise PermanentError(str(e)) from e
+        artifact = self.repo.latest_artifact(job_id)
+        pdf = usable_pdf(artifact)
+        if artifact is None or pdf is None:
+            artifact = await self.builder.build_job(job_id)
+            pdf = usable_pdf(artifact)
+            if pdf is None:
+                raise PermanentError("the resume was built but its PDF isn't there")
+        text = pdf_text(pdf)
+        first = await review_resume(self.repo, artifact, profile, self.llm, self.model, text,
+                                    pdf_pages(pdf))  # fmt: skip
+        if task.payload.get("apply"):
+            await apply_review(self.builder, self.repo, job_id, profile, self.llm, self.model,
+                               first, text)  # fmt: skip

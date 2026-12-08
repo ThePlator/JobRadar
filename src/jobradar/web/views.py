@@ -30,7 +30,7 @@ from jobradar.pipeline.schemas import JobPosting
 from jobradar.pipeline.skill_detail import Detail as Needs
 from jobradar.pipeline.skill_detail import detail, spelling
 from jobradar.pipeline.skill_gaps import Demand, Gap, demand, skill_gaps
-from jobradar.pipeline.task_types import BUILD_RESUME
+from jobradar.pipeline.task_types import BUILD_RESUME, REVIEW_RESUME
 from jobradar.profile import skill_names, skill_warnings
 from jobradar.providers.base import MatchAnswers
 from jobradar.providers.skills_rule import compare_skills, skill_key
@@ -500,6 +500,58 @@ class Detail:
     building: bool = False  # a resume is queued or being built
     draft: Draft | None = None  # the follow-up JobRadar would send (Applied jobs)
     page_text: str | None = None
+    review: ReviewView | None = None  # the panel's latest review of a resume for this job
+    reviewing: bool = False  # a review is queued or running
+    can_review: bool = False  # an AI key is set (the reviewers need one)
+
+
+@dataclass(frozen=True)
+class ReviewView:
+    """A saved panel review (`resume/review.py`), as the job page shows it."""
+
+    id: int
+    version: int  # the resume version it read
+    current: bool  # it read the latest version
+    score: float | None
+    scores: list[tuple[str, float]]
+    verdicts: list[tuple[str, str]]
+    blockers: list[str]
+    findings: list[dict[str, Any]]  # severity, quote, problem, fix, reviewers
+    skills_hidden: list[str]
+    skills_missing: list[str]
+    dropped: int
+    notes: list[str]
+    at: str
+
+    @property
+    def blocking(self) -> int:
+        return len(self.blockers) + sum(1 for f in self.findings if f.get("severity") == "blocker")
+
+
+def review_view(repo: Repo, job_id: str, tz: ZoneInfo) -> ReviewView | None:
+    saved = repo.latest_review(job_id)
+    if saved is None or saved.id is None:
+        return None
+    try:
+        r = json.loads(saved.result_json)
+    except ValueError:
+        return None
+    latest = repo.latest_artifact(job_id)
+    return ReviewView(
+        id=saved.id,
+        version=int(r.get("version") or 0),
+        current=latest is not None and latest.id == r.get("artifact_id"),
+        score=r.get("score"),
+        scores=list((r.get("scores") or {}).items()),
+        verdicts=list((r.get("verdicts") or {}).items()),
+        blockers=list(r.get("blockers") or []),
+        findings=[f for f in r.get("findings") or [] if isinstance(f, dict)],
+        skills_hidden=list(r.get("skills_hidden") or []),
+        skills_missing=list(r.get("skills_missing") or []),
+        dropped=int(r.get("dropped") or 0),
+        notes=list(r.get("notes") or []),
+        at=when(saved.created_at, tz),
+    )
 
 
 def _facts(job: Job, posting: JobPosting | None) -> list[tuple[str, str]]:
@@ -673,6 +725,9 @@ def job_detail(
         building=repo.task_waiting(BUILD_RESUME, job.id),
         draft=draft,
         page_text=page.text if page and page.text else None,
+        review=review_view(repo, job.id, tz),
+        reviewing=repo.task_waiting(REVIEW_RESUME, job.id),
+        can_review=settings is not None and not settings.missing("llm"),
     )
 
 
