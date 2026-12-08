@@ -25,6 +25,7 @@
   --body: "Figtree", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --shadow: 0 1px 2px rgba(31, 35, 40, .06), 0 12px 32px rgba(31, 35, 40, .08);
+  --good: #137333; --good-soft: #e6f4ea;
   color-scheme: light;
 }
 /* Night: Blip's visor eyes and antenna glow. */
@@ -34,6 +35,7 @@
   --strike: #ff7b72; --tg: #1d2733; --sticky: #4a4322; --sticky-ink: #fff1a8; --hand: #c7d0da; --hl-1: rgba(255, 214, 10, .28); --hl-2: rgba(255, 143, 171, .3); --hl-3: rgba(74, 222, 128, .24); --hl-4: rgba(122, 162, 255, .3); --hl-5: rgba(255, 159, 67, .28); --hl-6: rgba(180, 150, 255, .28); --blip-body: #222b37; --blip-line: #cfd8e3; --blip-visor: #0b1016; --blip-eye: #a9c4ff; --box: #8b6a40; --box-edge: #6e5331; --box-ink: #fff3df; --belt: #0b1016;
   --glow: drop-shadow(0 0 6px rgba(122, 162, 255, .75));
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 36px rgba(0, 0, 0, .35);
+  --good: #5fe08a; --good-soft: #12301c;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -43,6 +45,7 @@
     --strike: #ff7b72; --tg: #1d2733; --sticky: #4a4322; --sticky-ink: #fff1a8; --hand: #c7d0da; --hl-1: rgba(255, 214, 10, .28); --hl-2: rgba(255, 143, 171, .3); --hl-3: rgba(74, 222, 128, .24); --hl-4: rgba(122, 162, 255, .3); --hl-5: rgba(255, 159, 67, .28); --hl-6: rgba(180, 150, 255, .28); --blip-body: #222b37; --blip-line: #cfd8e3; --blip-visor: #0b1016; --blip-eye: #a9c4ff; --box: #8b6a40; --box-edge: #6e5331; --box-ink: #fff3df; --belt: #0b1016;
     --glow: drop-shadow(0 0 6px rgba(122, 162, 255, .75));
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 36px rgba(0, 0, 0, .35);
+    --good: #5fe08a; --good-soft: #12301c;
     color-scheme: dark;
   }
 }
@@ -175,9 +178,9 @@ nav .gh { display: inline-flex; align-items: center; gap: 8px; color: var(--ink)
 .n-pill { justify-self: start; font-size: 13px; padding: 1px 8px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .n-why { padding: 0 14px 10px; color: var(--muted); font-size: 13px; }
 .raw { font-size: 13px; color: var(--muted); }
-.mailbox { width: 470px; max-width: 100%; height: 282px; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.mb-bar { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid #e3e6ea; font-size: 14px; color: #57606a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mb-bar b { color: #1f2328; }
+.mailbox { width: 470px; max-width: 100%; height: 282px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.mb-bar { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-bar b { color: var(--ink); }
 .mailbox iframe { border: 0; width: 640px; height: 560px; transform: scale(.73); transform-origin: 0 0; pointer-events: none; }
 .wait { display: inline-flex; align-items: center; gap: 8px; font: 500 13px var(--mono); color: var(--muted); }
 .skips { margin: 0; width: 100%; background: var(--code-bg); color: #8b949e; border-radius: 12px; padding: 14px 16px; font: 400 12.5px/1.75 var(--mono); overflow-x: auto; }
@@ -186,23 +189,23 @@ nav .gh { display: inline-flex; align-items: center; gap: 8px; color: var(--ink)
 .pdf-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin-top: 8px; }
 .paper-wrap img { display: block; width: 100%; height: auto; }
 /* After you apply: a mock email with the buttons, the email it sends, and Notion catching up. */
-.mail-card { width: 470px; max-width: 100%; background: #fff; color: #1f2328; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.mail-card { width: 470px; max-width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .mc-body { padding: 14px 16px 16px; font: 400 15px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 .mc-role { font-weight: 700; font-size: 17px; }
-.mc-sub { color: #59636e; font-size: 14px; margin: 2px 0 10px; }
+.mc-sub { color: var(--muted); font-size: 14px; margin: 2px 0 10px; }
 .mc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.mc-btn { font-weight: 600; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid #c6d4f5; color: #1a56db; }
-.mc-btn.primary { background: #1a56db; border-color: #1a56db; color: #fff; }
-.mc-pill { font: 600 13px var(--body); padding: 5px 12px; border-radius: 999px; border: 1px solid #e3e6ea; background: #f6f8fa; color: #1f2328; }
+.mc-btn { font-weight: 600; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
+.mc-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
+.mc-pill { font: 600 13px var(--body); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 5%, var(--card)); color: var(--ink); }
 button.mc-pill { cursor: pointer; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
-button.mc-pill[aria-pressed="true"] { background: #e6f4ea; border-color: #137333; color: #137333; box-shadow: none; }
+button.mc-pill[aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); color: var(--good); box-shadow: none; }
 .sent-line { display: flex; gap: 8px; align-items: center; max-width: 470px; font: 500 12.5px var(--mono); color: var(--muted); opacity: .35; transition: opacity .3s; }
 .sent-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry.done .sent-line { opacity: 1; color: var(--ink); }
-.entry.done .n-pill { background: color-mix(in srgb, #137333 18%, transparent); }
+.entry.done .n-pill { background: color-mix(in srgb, var(--good) 18%, transparent); }
 .gap-bars { display: grid; grid-template-columns: max-content minmax(80px, 1fr) max-content; gap: 9px 12px; align-items: center; font-size: 14px; }
-.gap-bars i { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #1a56db var(--w), #e8eefc var(--w)); }
-.gap-bars b { font: 500 12.5px var(--mono); color: #59636e; }
+.gap-bars i { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--w), color-mix(in srgb, var(--accent) 15%, var(--card)) var(--w)); }
+.gap-bars b { font: 500 12.5px var(--mono); color: var(--muted); }
 
 /* When you ask why: a mock of the dashboard's skill page, in the page's own theme. */
 .dash-card { --dc-bad: #cf222e; --dc-good: #1a7f37; width: 470px; max-width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); font: 400 14px/1.45 var(--body); }
@@ -228,10 +231,10 @@ button.mc-pill[aria-pressed="true"] { background: #e6f4ea; border-color: #137333
 .dc-said blockquote + blockquote { border-top: 1px solid var(--line); }
 .dc-said small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--ink); }
 .dc-said mark { background: none; color: var(--dc-good); font-weight: 800; box-shadow: inset 0 -.38em 0 color-mix(in srgb, var(--dc-good) 22%, transparent); }
-.mc-kind { color: #1f2328; }
+.mc-kind { color: var(--ink); }
 .mc-quote { font-size: 15px; margin: 2px 0 2px; }
-.mc-from { font-size: 12.5px; color: #59636e; }
-.draft-box { white-space: pre-wrap; margin: 4px 0 0; padding: 12px 14px; border: 1px dashed #d0d7de; border-radius: 8px; font: 14px/1.5 Georgia, serif; color: #1f2328; }
+.mc-from { font-size: 12.5px; color: var(--muted); }
+.draft-box { white-space: pre-wrap; margin: 4px 0 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; font: 14px/1.5 Georgia, serif; color: var(--ink); }
 
 .chat-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 64px; align-items: center; }
 .chat-copy p { color: var(--muted); max-width: 46ch; }
@@ -394,7 +397,7 @@ footer p { margin: 0; }
 .rc-note p { margin: 6px 0 0; font-size: 14.5px; }
 .rc-meta { display: flex; align-items: center; gap: 10px; margin: 0 !important; font-size: 12.5px !important; color: var(--muted); }
 .rc-meta span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 1px 8px; border-radius: 999px; background: var(--line); color: var(--ink); }
-.major .rc-meta span { background: #fdf0c8; color: #8a5a00; }
+.major .rc-meta span { background: color-mix(in srgb, #d69e2e 22%, transparent); color: color-mix(in srgb, #d69e2e 70%, var(--ink)); }
 .rc-note blockquote { margin: 6px 0 0; padding: 6px 10px; border-left: 2px solid var(--accent); background: var(--card); border-radius: 0 6px 6px 0; font-size: 14px; }
 .rc-missing { margin: 0; font-size: 14px; color: var(--muted); }
 .rc-missing b { color: var(--strike); }
@@ -402,6 +405,9 @@ footer p { margin: 0; }
 .rc-btn { font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 10px; background: var(--accent); color: var(--on-ink); }
 .rc-btn.quiet { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 @media (max-width: 880px) { .second { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
+.took { color: var(--ink) !important; padding: 10px 14px; border-left: 3px solid var(--good); background: color-mix(in srgb, var(--good) 8%, transparent); border-radius: 0 8px 8px 0; }
+.took b { color: var(--good); }
 
 /* What's coming: an Indian Railways departure board in amber LED dots, and the
    station announcement for the row you pick. The board is the one loud thing here. */
