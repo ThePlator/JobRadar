@@ -81,6 +81,7 @@
     <a href="#night">A real night</a>
     <a href="#chat">Forward a post</a>
     <a href="#pen">The red pen</a>
+    <a href="#review">Resume review</a>
     <a href="#coming">What's coming</a>
     <a href="#run">Run it</a>
     <button class="theme" id="themeBtn" type="button" aria-label="Dark theme" aria-pressed="false"><span class="knob"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></span></button>
@@ -380,6 +381,33 @@ Your Name</pre>
   </div>
 </section>
 
+<section class="second" id="review">
+  <div class="second-copy">
+    <h2>A second opinion, when you ask</h2>
+    <p>For a job you're about to apply to, five reviewers read the resume Blip built: a recruiter, a tech lead, a keyword check, a devil's advocate and an impact editor. Every note has to quote your resume word for word, or it's thrown out.</p>
+    <p><b>Apply fixes</b> rewrites it from your own profile and reviews it again, twice at most. The red pen still checks every line, so a fix can't invent a skill you don't have.</p>
+    <p class="small">On a job's page, or <code>jobradar resume review stripe</code>. It never runs by itself: 5 AI calls, only when you click.</p>
+  </div>
+  <div class="review-card" aria-label="An example review">
+    <div class="rc-head">
+      <p class="rc-score"><b>7.2</b>/10</p>
+      <ul class="rc-who"><li>Recruiter 7.5</li><li>Tech lead 7</li><li>Keywords 6.5</li><li>Devil's advocate 6.8</li><li>Impact editor 8</li></ul>
+    </div>
+    <div class="rc-note major">
+      <p class="rc-meta"><span>major</span>Tech lead, Recruiter</p>
+      <blockquote>Built a REST API in FastAPI and PostgreSQL for the internal billing team</blockquote>
+      <p><b>Fix:</b> lead with what it did: "serving 12 internal tools" is the result.</p>
+    </div>
+    <div class="rc-note minor">
+      <p class="rc-meta"><span>minor</span>Impact editor</p>
+      <blockquote>Added integration tests with pytest and Testcontainers</blockquote>
+      <p><b>Fix:</b> the coverage jump (55% to 85%) is the point; put it first.</p>
+    </div>
+    <p class="rc-missing">The job asks for <b>Kubernetes</b>: add it to your profile only if it's true.</p>
+    <p class="rc-actions"><span class="rc-btn">Apply fixes</span><span class="rc-btn quiet">Review again</span></p>
+  </div>
+</section>
+
 <section class="facts" id="facts">
   <h2>Every alert so far</h2>
   <p class="facts-lede">Each dot is one job Blip emailed me about, placed by how long after the original post it reached my inbox. Hover or tap a dot for its date.</p>
@@ -398,8 +426,8 @@ Your Name</pre>
       <p><b>58 company boards</b> read straight from their hiring sites every 20 to 30 minutes, plus freehire's search of about 90 hiring systems.</p>
     </div>
     <div class="mf">
-      <p class="pytest" aria-hidden="true"><span id="pyDots"></span><b>670 passed</b> in 24.42s</p>
-      <p><b>670 automated tests</b> run before every change goes in.</p>
+      <p class="pytest" aria-hidden="true"><span id="pyDots"></span><b>781 passed</b> in 26.37s</p>
+      <p><b>781 automated tests</b> run before every change goes in.</p>
     </div>
   </div>
 </section>
@@ -407,24 +435,34 @@ Your Name</pre>
 <section class="coming" id="coming">
   <div class="coming-head">
     <h2>Arriving at JobRadar</h2>
-    <p>Planned, not built yet. Pick a row to hear what it does and where you'll see it. Every item is in <a href="https://github.com/ThePlator/JobRadar/blob/main/PLAN.md">PLAN.md</a>.</p>
+    <p>What just arrived, and what's still on its way. Pick a row to hear what it does and where you'll see it. Every item is in <a href="https://github.com/ThePlator/JobRadar/blob/main/PLAN.md">PLAN.md</a>.</p>
   </div>
   <div class="station">
     <div class="board">
       <div class="board-top"><span class="flap">JobRadar Junction</span><span class="clock" id="boardClock" aria-hidden="true">--:--</span></div>
       <table>
-        <caption class="sr">Planned JobRadar features, when they arrive and where you'll see them</caption>
+        <caption class="sr">JobRadar features that just arrived and the ones still planned, and where you'll see them</caption>
         <thead><tr><th scope="col">Feature</th><th scope="col">Status</th><th scope="col">Platform</th></tr></thead>
         <tbody id="boardRows">
+        <tr class="arriving" data-say="Resume review has arrived, on the Resumes platform. Five reviewers read the resume for a job you're applying to, quote what to fix, and Apply fixes rewrites it from your profile. Only when you ask.">
+          <td><button type="button" class="flap" aria-pressed="false">Resume review</button></td>
+          <td class="flap st">Arrived</td>
+          <td class="flap pf">Resumes</td>
+        </tr>
+        <tr class="arriving" data-say="Easy setup has arrived, on the Setup platform. One guided command asks for your key and your resume, makes your profile from it, and picks company boards for your roles. Jobs show up within minutes.">
+          <td><button type="button" class="flap" aria-pressed="false">Easy setup</button></td>
+          <td class="flap st">Arrived</td>
+          <td class="flap pf">Setup</td>
+        </tr>
+        <tr class="arriving" data-say="Interviews by source has arrived, on the Stats platform. The Applications page shows which channels and boards led to interviews, so you can mute the ones that never lead anywhere.">
+          <td><button type="button" class="flap" aria-pressed="false">Interviews by source</button></td>
+          <td class="flap st">Arrived</td>
+          <td class="flap pf">Stats</td>
+        </tr>
         <tr class="expected" data-say="Matching with Jev is expected soon, on the Matching platform. TypeSafe's Jev answers the match questions with calibrated confidence, run beside the current model first so the two can be compared.">
           <td><button type="button" class="flap" aria-pressed="false">Matching with Jev</button></td>
           <td class="flap st">Expected soon</td>
           <td class="flap pf">Matching</td>
-        </tr>
-        <tr class="expected" data-say="Interviews by source is expected soon, on the Stats platform. Jobs, alerts, applications and interviews for each channel and board, so you can mute the ones that never lead anywhere. It needs a few weeks of your application statuses first.">
-          <td><button type="button" class="flap" aria-pressed="false">Interviews by source</button></td>
-          <td class="flap st">Expected soon</td>
-          <td class="flap pf">Stats</td>
         </tr>
         <tr class="expected" data-say="Wipro careers is expected soon, on the Boards platform. A reader for SuccessFactors career sites, starting with Wipro's job sitemap of about 6,000 links.">
           <td><button type="button" class="flap" aria-pressed="false">Wipro careers</button></td>
@@ -441,6 +479,11 @@ Your Name</pre>
           <td class="flap st">Scheduled later</td>
           <td class="flap pf">Boards</td>
         </tr>
+        <tr class="scheduled" data-say="One-line install is scheduled for later, on the Setup platform. A Docker image and a pip package, so JobRadar runs without cloning anything.">
+          <td><button type="button" class="flap" aria-pressed="false">One-line install</button></td>
+          <td class="flap st">Scheduled later</td>
+          <td class="flap pf">Setup</td>
+        </tr>
         </tbody>
       </table>
     </div>
@@ -451,23 +494,21 @@ Your Name</pre>
 <section class="run" id="run">
   <div class="run-copy">
     <h2>Wake up your own Blip</h2>
-    <p>You'll need Python 3.11 or newer, <a href="https://docs.astral.sh/uv/">uv</a>, and a free Gemini key. Telegram and a Notion database are optional: your own dashboard shows everything. Your keys go in <code>.env</code>, which never leaves your machine.</p>
+    <p>You'll need Python 3.11 or newer, <a href="https://docs.astral.sh/uv/">uv</a>, a free Gemini key and your resume as a PDF. Email alerts, Telegram and Notion are optional: your own dashboard shows everything. Your keys go in <code>.env</code>, which never leaves your machine.</p>
     <p>Click a step to see what it prints on a first run. Blip sleeps until the last one.</p>
-    <p class="small">Every command is explained in <a href="https://github.com/ThePlator/JobRadar/blob/main/docs/COMMANDS.md">docs/COMMANDS.md</a>.</p>
+    <p class="small">Something not working? <code>jobradar doctor</code> checks every part and says how to fix it. Getting each key is explained in <a href="https://github.com/ThePlator/JobRadar/blob/main/docs/SETUP.md">docs/SETUP.md</a>, every command in <a href="https://github.com/ThePlator/JobRadar/blob/main/docs/COMMANDS.md">docs/COMMANDS.md</a>.</p>
   </div>
   <div class="bed">
     <svg class="blip bed-blip sleep" viewBox="0 0 200 230" aria-hidden="true"><use href="#blip"/></svg>
     <ol class="term big steps">
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">1</span><code>git clone https://github.com/ThePlator/JobRadar<br>cd JobRadar</code></button><button type="button" class="copy" aria-label="Copy command" data-copy="git clone https://github.com/ThePlator/JobRadar && cd JobRadar"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="dim">Cloning into 'JobRadar'...</span></div></li>
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">2</span><code>uv sync</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="dim">Installs Python packages into .venv; nothing global.</span></div></li>
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">3</span><code>uv run jobradar init</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="cy">+ created config/config.yaml from config.example.yaml: edit it before continuing</span><span class="cy">+ created config/profile.yaml from profile.example.yaml: edit it before continuing</span><span class="cy">+ created .env from .env.example: edit it before continuing</span><span>Telegram login (a code is sent to your Telegram app; nothing is posted):</span><span class="ok">✓ Telegram logged in as you</span><span class="ok">✓ Notion database found and matches the template</span></div></li>
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">4</span><code>uv run jobradar chats</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="dim">Lists the Telegram chats you can read, with their ids.</span><span>Put ids (or @usernames) under sources.telegram.chats in config.yaml.</span></div></li>
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">5</span><code>uv run jobradar run</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="dim">Blip is awake. Leave this running; Ctrl+C puts it back to sleep.</span></div></li>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">1</span><code>git clone https://github.com/ThePlator/JobRadar<br>cd JobRadar &amp;&amp; uv sync --extra web</code></button><button type="button" class="copy" aria-label="Copy command" data-copy="git clone https://github.com/ThePlator/JobRadar && cd JobRadar && uv sync --extra web"><svg class="i"><use href="#i-copy"/></svg></button></div>
+        <div class="out" hidden><span class="dim">Cloning into 'JobRadar'...</span><span class="dim">Installs into .venv, nothing global: under a minute.</span></div></li>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">2</span><code>uv run jobradar init</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
+        <div class="out" hidden><span>GEMINI_API_KEY (from https://aistudio.google.com/apikey; blank to skip):</span><span class="ok">✓ GEMINI_API_KEY works and is saved in .env</span><span>Your resume, to make your profile from (PDF, .txt or .md): ~/resume.pdf</span><span class="ok">✓ wrote config/profile.yaml (14 bullets): check every line later</span><span>Pick numbers or type names, comma separated [Software Engineer, Backend Engineer]: 2, 4</span><span>Watch 38 company job boards that hire for these roles, plus freehire.me's search? [Y/n]:</span><span class="cy">+ wrote config/config.yaml</span><span class="ok">✓ watching 38 company boards (`jobradar boards` lists them)</span><span class="ok">✓ Config: config.yaml and .env load</span><span class="ok">✓ Profile: config/profile.yaml</span><span class="dim">Ready: `jobradar run`.</span></div></li>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">3</span><code>uv run jobradar run</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
+        <div class="out" hidden><span class="dim">Reads every board and scores what fits you. Leave this running; Ctrl+C puts Blip back to sleep.</span></div></li>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">4</span><code>open http://127.0.0.1:8080</code></button><button type="button" class="copy" aria-label="Copy address" data-copy="http://127.0.0.1:8080"><svg class="i"><use href="#i-copy"/></svg></button></div>
+        <div class="out" hidden><span class="dim">Blip is awake. Your first jobs show up within minutes, best matches first.</span></div></li>
     </ol>
   </div>
 </section>
