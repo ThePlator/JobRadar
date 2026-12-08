@@ -13,6 +13,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Added
 
+**Resume review, on demand**
+- `jobradar resume review <job ID or company>` has a panel of five AI reviewers (a recruiter, a tech lead, a keyword check, a devil's advocate and an impact editor) read that job's latest resume. You get a score out of 10, what to fix before you apply, and each finding with the exact line it's about, the problem and the fix. It runs only when you ask: 5 AI calls, and asking again about the same resume is free.
+- Free checks come first: the page count, what hiring software reads, the job's skills you have that the resume doesn't show, and the ones it asks for that your profile doesn't list. A comment that doesn't quote your resume is left out, and your name, email, phone and links never reach the reviewers.
+
 **A shorter start**
 - The README's quick start is four steps: install, `jobradar init`, `jobradar run`, open the dashboard. `docs/SETUP.md` shows how to get each key: Gemini (or Groq), a Gmail app password for email alerts, and Telegram's, plus resume PDFs and JavaScript pages.
 - `jobradar init`: a mistyped AI key now says "the key was refused: check that you copied all of it" instead of a page of error text, and the last line says to start JobRadar with `jobradar run`.

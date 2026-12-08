@@ -255,3 +255,15 @@ class LLMCache(SQLModel, table=True):
     output: str
     cost_inr: float | None = None
     created_at: str
+
+
+class ResumeReview(SQLModel, table=True):
+    """A panel's review of one resume version (`jobradar resume review`), newest per job wins."""
+
+    __tablename__ = "resume_review"
+
+    id: int | None = Field(default=None, primary_key=True)
+    job_id: str = Field(foreign_key="job.id", index=True)
+    artifact_id: int | None = Field(default=None, foreign_key="artifact.id")
+    result_json: str  # the Review: score, findings with quotes, blockers
+    created_at: str
