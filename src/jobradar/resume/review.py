@@ -250,3 +250,75 @@ def pdf_pages(pdf: Path) -> int:
     from jobradar.resume.validate import page_count
 
     return page_count(pdf)
+
+
+# ---- applying the fixes (`--apply`) ------------------------------------------------------
+
+MAX_ROUNDS = 2
+
+
+def blocking(review: Review) -> bool:
+    return bool(review.blockers) or any(f.severity == "blocker" for f in review.findings)
+
+
+def fix_list(review: Review) -> list[str]:
+    """What the next tailoring is asked to change: each finding, and the job's skills you
+    have that the resume hides. Skills your profile lacks are never on it: no fact is added."""
+    fixes = [f'"{f.quote}": {f.problem} Fix: {f.fix}' for f in review.findings]
+    if review.skills_hidden:
+        fixes.append("Show these skills, which the candidate has, where a bullet or the skills "
+                     "list really supports them: " + ", ".join(review.skills_hidden))  # fmt: skip
+    return fixes
+
+
+def changed_lines(before: str, after: str, limit: int = 6) -> list[tuple[str, str]]:
+    """(old line, new line) pairs that differ, for a short "what changed" list."""
+    import difflib
+
+    old = [" ".join(line.split()) for line in before.splitlines() if line.strip()]
+    new = [" ".join(line.split()) for line in after.splitlines() if line.strip()]
+    pairs: list[tuple[str, str]] = []
+    matcher = difflib.SequenceMatcher(a=old, b=new, autojunk=False)
+    for op, a1, a2, b1, b2 in matcher.get_opcodes():
+        if op == "equal":
+            continue
+        gone, came = old[a1:a2], new[b1:b2]
+        for i in range(max(len(gone), len(came))):
+            pairs.append((gone[i] if i < len(gone) else "", came[i] if i < len(came) else ""))
+    return pairs[:limit]
+
+
+@dataclass
+class Round:
+    review: Review
+    fixed: list[str] = field(default_factory=list)  # tailored text put back to your own words
+    changed: list[tuple[str, str]] = field(default_factory=list)
+
+
+async def apply_review(
+    builder: Any, repo: Repo, job_id: str, profile: dict[str, Any], llm: LLM, model: str,
+    first: Review, first_text: str,
+) -> list[Round]:  # fmt: skip
+    """Rebuild the resume with the review's fixes and review it again, at most MAX_ROUNDS
+    times; stop as soon as nothing is blocking. Every round is a new resume version (the old
+    ones stay), and the builder's grounding check (code, never an AI) runs on each."""
+    from jobradar.resume.ats import pdf_text
+
+    rounds: list[Round] = []
+    current, text = first, first_text
+    for _ in range(MAX_ROUNDS):
+        fixes = fix_list(current)
+        if not fixes:
+            break
+        artifact = await builder.build_job(job_id, tailored=True, fixes=fixes)
+        pdf = Path(artifact.local_path or "")
+        new_text = pdf_text(pdf)
+        current = await review_resume(repo, artifact, profile, llm, model, new_text,
+                                      pdf_pages(pdf))  # fmt: skip
+        record = json.loads(artifact.content_json or "{}")
+        rounds.append(Round(current, list(record.get("fixed") or []),
+                            changed_lines(text, new_text)))  # fmt: skip
+        text = new_text
+        if not blocking(current):
+            break
+    return rounds
