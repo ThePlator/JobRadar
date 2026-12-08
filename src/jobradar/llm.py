@@ -57,7 +57,9 @@ class Prompt:
         for key, value in values.items():
             # Untrusted text must not be able to close the tag it sits in.
             safe = re.sub(
-                r"</?\s*(posting|message|posted_on|job|candidate|profile|resume)\b", "", value
+                r"</?\s*(posting|message|posted_on|job|candidate|profile|resume|review)\b",
+                "",
+                value,
             )
             text = text.replace("{{" + key + "}}", safe)
         return text

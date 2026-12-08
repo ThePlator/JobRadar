@@ -148,6 +148,11 @@ A review of that job's latest resume, only when you ask (it never runs by itself
 - **Every finding quotes your resume exactly**, with the problem and the fix; a comment that doesn't quote the resume is left out. Blockers come first.
 - Your name, email, phone and links are cut from the text before any reviewer sees it. Asking again about the same resume costs no AI calls (the answers are kept). The 5 calls count toward `llm.daily_budget_inr`; when it's used up, it says so. With no AI key, only the code checks run.
 
+```bash
+uv run jobradar resume review a7321a04 --apply
+```
+Reviews it, then fixes what the review found and reviews again, at most 2 rounds (about 6 AI calls each); it stops as soon as nothing is blocking. Each round is a new resume version, and the old ones stay. The fixes go through the same checks as every resume: only facts from `profile.yaml`, numbers as written, one page. A number or skill the rewrite adds anyway is put back to your own words and listed ("kept your wording"). A fix your profile can't support, such as a skill you don't have, is never made up: it stays in the list for you to add to `profile.yaml` if it's true. Each round prints the score before and after, the blockers left, and the lines that changed.
+
 ### `jobradar stats`
 
 ```bash

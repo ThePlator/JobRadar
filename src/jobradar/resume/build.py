@@ -114,8 +114,9 @@ class ResumeBuilder:
         await self.build_job(task.key)
 
     async def build_job(
-        self, job_id: str, tailored: bool | None = None, template: str | None = None
-    ) -> Artifact:
+        self, job_id: str, tailored: bool | None = None, template: str | None = None,
+        fixes: list[str] | None = None,
+    ) -> Artifact:  # fmt: skip
         job = self.repo.get_job(job_id)
         if job is None:
             raise PermanentError(f"no job {job_id}")
@@ -130,7 +131,7 @@ class ResumeBuilder:
         content, violations, used_llm = plain, [], False
         if (self.config.tailor if tailored is None else tailored) and self.llm is not None:
             try:
-                result = await self._tailor(profile, job_id)
+                result = await self._tailor(profile, job_id, fixes)
                 grounded = ground(plain, result, profile, self.config.banned_phrases)
                 content, violations, used_llm = grounded.content, grounded.violations, True
             except SchemaError as e:
@@ -192,19 +193,25 @@ class ResumeBuilder:
         except CompileError as e:
             raise PermanentError(str(e)) from e
 
-    async def _tailor(self, profile: dict[str, Any], job_id: str) -> TailoredResume:
+    async def _tailor(
+        self, profile: dict[str, Any], job_id: str, fixes: list[str] | None = None
+    ) -> TailoredResume:
         """With `writer_model`; if it's overloaded or rate-limited, with `extract_model`."""
         if self.llm is None:
             raise PermanentError("no LLM configured")
         llm_config = self.settings.config.llm
         try:
-            return await tailor(self.llm, llm_config.writer_model, profile, self._view(job_id))
+            return await tailor(
+                self.llm, llm_config.writer_model, profile, self._view(job_id), fixes
+            )
         except RetryableError as e:
             if llm_config.extract_model == llm_config.writer_model:
                 raise
             log.info("writer model busy; tailoring with the extraction model",
                      extra={"job_id": job_id[:10], "why": str(e)[:120]})  # fmt: skip
-            return await tailor(self.llm, llm_config.extract_model, profile, self._view(job_id))
+            return await tailor(
+                self.llm, llm_config.extract_model, profile, self._view(job_id), fixes
+            )
 
     def _view(self, job_id: str) -> JobView:
         job = self.repo.get_job(job_id)

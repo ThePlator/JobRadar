@@ -338,6 +338,14 @@ def resume(
         ),
     ] = None,
     review_target: Annotated[str | None, typer.Argument(hidden=True)] = None,
+    apply: Annotated[
+        bool,
+        typer.Option(
+            "--apply",
+            help="With `review`: rebuild the resume with the fixes and review it again (at most "
+            "2 rounds; about 6 AI calls each).",
+        ),
+    ] = False,
     plain: Annotated[
         bool, typer.Option("--plain", help="Use profile.yaml as written: no tailoring.")
     ] = False,
@@ -357,8 +365,10 @@ def resume(
             _fail("Which job? `jobradar resume review <job ID or company>`, e.g. "
                   "`jobradar resume review stripe`.")  # fmt: skip
             return
-        _review(review_target)
+        _review(review_target, apply)
         return
+    if apply:
+        _fail("--apply goes with a review: `jobradar resume review <job> --apply`.")
     if review_target is not None:
         _fail(
             f"Unexpected {review_target!r}: did you mean `jobradar resume review {review_target}`?"
@@ -463,7 +473,7 @@ def _pick_job(repo: Any, target: str) -> str:
     return str(jobs[choice - 1][0])
 
 
-def _review(target: str) -> None:
+def _review(target: str, apply: bool = False) -> None:
     """`jobradar resume review <job>`: the panel's review of that job's latest resume."""
     from jobradar import app as application
     from jobradar.llm import LLM
@@ -478,6 +488,8 @@ def _review(target: str) -> None:
     job_id = _pick_job(repo, target)
     job = repo.get_job(job_id)
     has_key = not settings.missing("llm")
+    if apply and not has_key:
+        _fail("Applying fixes needs an AI key: add GEMINI_API_KEY to .env (see docs/SETUP.md).")
     llm = LLM(settings, repo) if has_key else None
     latest = repo.latest_artifact(job_id)
     usable = (
@@ -520,9 +532,55 @@ def _review(target: str) -> None:
             return
         role = (job.role if job else None) or "this job"
         company = f" at {job.company}" if job and job.company else ""
-        _print_review(result, f"{role}{company}", has_key)
+        title = f"{role}{company}"
+        if not apply:
+            _print_review(result, title, has_key)
+            return
+        if llm is None:
+            return
+        typer.echo(f"Resume v{result.version}: score {result.score}, "
+                   f"{_blocker_count(result)} blocker(s). Applying the fixes…")  # fmt: skip
+        try:
+            rounds = await panel.apply_review(
+                ResumeBuilder(settings, repo, queue, llm), repo, job_id, profile, llm,
+                settings.config.llm.writer_model, result, pdf_text(pdf),
+            )  # fmt: skip
+        except Defer:
+            _fail("Today's AI budget ran out part way; the versions built so far are kept. "
+                  "Try again tomorrow.")  # fmt: skip
+            return
+        except (RetryableError, PermanentError) as e:
+            _fail(f"Stopped: {str(e).splitlines()[0][:160]}. The versions built so far are kept.")
+            return
+        if not rounds:
+            typer.echo("Nothing to apply: the review found nothing to change.")
+            _print_review(result, title, has_key)
+            return
+        before = result
+        for n, rnd in enumerate(rounds, 1):
+            r = rnd.review
+            typer.secho(f"\nRound {n}: resume v{r.version}, score {before.score} -> {r.score}, "
+                        f"blockers {_blocker_count(before)} -> {_blocker_count(r)}",
+                        bold=True)  # fmt: skip
+            for old, new in rnd.changed:
+                if old:
+                    typer.secho(f"  - {old}", fg="red")
+                if new:
+                    typer.secho(f"  + {new}", fg="green")
+            for fixed in rnd.fixed:
+                typer.secho(f"  kept your wording: {fixed}", dim=True)
+            before = r
+        last = rounds[-1].review
+        if panel.blocking(last):
+            typer.secho(f"\nStill blocking after {len(rounds)} round(s): see below. Fix these "
+                        "in profile.yaml or by hand.", fg="yellow")  # fmt: skip
+        _print_review(last, title, has_key)
 
     _run(go())
+
+
+def _blocker_count(r: Any) -> int:
+    return int(len(r.blockers) + sum(f.severity == "blocker" for f in r.findings))
 
 
 def _print_review(r: Any, title: str, reviewed: bool) -> None:
