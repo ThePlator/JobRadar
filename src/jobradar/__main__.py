@@ -174,14 +174,15 @@ def init(
     """Guided setup: AI key, your profile from your resume, what jobs you want, add-ons."""
     from jobradar import doctor as doc
     from jobradar.config import DEFAULT_ENV_FILE
+    from jobradar.examples import example_file
     from jobradar.onboarding import Hooks, Paths, guided_setup
 
     paths = Paths(
         config=CONFIG_PATH,
         env=DEFAULT_ENV_FILE,
         profile=_settings_now().config.matching.profile_path,
-        example_profile=Path("profile.example.yaml"),
-        example_env=Path(".env.example"),
+        example_profile=example_file("profile.example.yaml"),
+        example_env=example_file("env.example"),
     )
     hooks = Hooks(
         check_key=doc.check_key,
@@ -1378,14 +1379,6 @@ def sources() -> None:
 @app.command()
 def web() -> None:
     """Your jobs and applications on a page: http://127.0.0.1:8080 (Ctrl+C to stop)."""
-    try:
-        import fastapi  # noqa: F401
-        import uvicorn  # noqa: F401
-    except ImportError:
-        _fail(
-            "The dashboard needs the web extra: uv sync --extra web "
-            "(or pip install 'jobradar-agent[web]')"
-        )
     from jobradar import app as application
     from jobradar.web.server import NoFreePort, serve
 

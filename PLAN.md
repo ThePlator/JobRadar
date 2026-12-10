@@ -483,6 +483,9 @@ Plan: the review only runs when you ask. Issues #135, #136, #137.
 
 ## v1.0 Public open-source launch — week 8
 
+Plan: [docs/plans/v1-release.md](docs/plans/v1-release.md). Issues #148, #149, #150, #145, #146 (WhatsApp #147, separate).
+
+- [x] Works from a pip install: example files in the package, the dashboard in every install, current metadata, CI installs the wheel in an empty folder and runs `init` (#148)
 - [ ] `Dockerfile`: Python + Tectonic + Tesseract (+ Playwright Chromium or a separate `browser` service); pre-warm Tectonic packages for `classic`/`modern`
 - [ ] `docker-compose.yml`: `jobradar`, `browser`; profile `whatsapp`; volumes `./data`, `./output`, `./config`
 - [ ] Publish the Notion template and link it from the README

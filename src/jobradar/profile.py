@@ -21,8 +21,7 @@ from jobradar.pipeline.dedupe import sha1
 def load_profile(path: Path) -> dict[str, Any]:
     if not path.is_file():
         raise ConfigError(
-            f"{path} not found. Copy profile.example.yaml to {path} and fill it in; "
-            "matching needs it."
+            f"{path} not found. Run `jobradar init` to make it from your resume; matching needs it."
         )
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}

@@ -15,9 +15,9 @@ Every command you need to set up, run, watch, tune and develop JobRadar, with wh
 ## First-time setup
 
 ```bash
-uv sync --extra web
+uv sync
 ```
-Installs JobRadar, its dependencies and the dashboard into `.venv/`. [SETUP.md](SETUP.md) shows how to get each key before you start.
+Installs JobRadar, its dependencies and the dashboard into `.venv/` (or `pip install jobradar-agent` without a clone). [SETUP.md](SETUP.md) shows how to get each key before you start.
 
 ```bash
 uv run jobradar init
@@ -73,7 +73,7 @@ On every start, JobRadar catches up on Telegram posts it missed, re-scores open 
 | Command | What it does |
 |---|---|
 | `jobradar run` | Start everything: Telegram reader, page reading, matching, Notion sync, alerts, digests, and the dashboard at http://127.0.0.1:8080 (`web.enabled: false` leaves it out) |
-| `jobradar web` | The dashboard at http://127.0.0.1:8080: today's good matches, your applications board, every job, the digest, and buttons to change a status (Notion follows). Needs `uv sync --extra web` |
+| `jobradar web` | The dashboard at http://127.0.0.1:8080: today's good matches, your applications board, every job, the digest, and buttons to change a status (Notion follows when it's on) |
 | `jobradar init` | First-time setup (see above) |
 | `jobradar chats` | List Telegram chats with their ids |
 | `jobradar add <url>` | Process one job link by hand and add it to Notion |
@@ -183,10 +183,7 @@ One line per Telegram chat, company board or page you applied from: a mark per a
 
 ### `jobradar web`
 
-```bash
-uv sync --extra web
-```
-Installs the dashboard's two extra packages (FastAPI and Uvicorn), once.
+The dashboard comes with every install; nothing extra to add.
 
 ```bash
 uv run jobradar web

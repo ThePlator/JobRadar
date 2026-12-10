@@ -36,7 +36,7 @@ def test_telegram_switched_on_needs_chats(tmp_path: Path) -> None:
 
 
 def test_missing_file_explains_how_to_create_it(tmp_path: Path) -> None:
-    with pytest.raises(ConfigError, match=re.escape("Copy config.example.yaml")):
+    with pytest.raises(ConfigError, match=re.escape("Run `jobradar init`")):
         load_config(tmp_path / "nope.yaml")
 
 
