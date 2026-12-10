@@ -486,8 +486,7 @@ Plan: the review only runs when you ask. Issues #135, #136, #137.
 Plan: [docs/plans/v1-release.md](docs/plans/v1-release.md). Issues #148, #149, #150, #145, #146 (WhatsApp #147, separate).
 
 - [x] Works from a pip install: example files in the package, the dashboard in every install, current metadata, CI installs the wheel in an empty folder and runs `init` (#148)
-- [ ] `Dockerfile`: Python + Tectonic + Tesseract (+ Playwright Chromium or a separate `browser` service); pre-warm Tectonic packages for `classic`/`modern`
-- [ ] `docker-compose.yml`: `jobradar`, `browser`; profile `whatsapp`; volumes `./data`, `./output`, `./config`
+- [x] Docker image that does everything: dashboard, Tectonic with the `classic` packages pre-warmed, Chromium behind `BROWSER=1`; compose publishes 127.0.0.1:8080 only and mounts your folder; `docker compose run --rm jobradar init`; CI sets up, builds a resume offline and checks the port in the image (#149)
 - [ ] Publish the Notion template and link it from the README
 - [ ] `wa-bridge/` Node sidecar + `sources/whatsapp.py` (local HTTP), off by default, with a ban-risk warning
 - [ ] Docs: setup walkthrough with screenshots, Telegram / Notion / Google / Gemini / email app-password guides, troubleshooting, plugin authoring guide (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`, issue/PR templates done)

@@ -6,8 +6,10 @@ from __future__ import annotations
 import contextlib
 import errno
 import logging
+import os
 import socket
 from collections.abc import Callable, Generator
+from pathlib import Path
 from typing import Any
 
 from jobradar.config import Settings
@@ -33,6 +35,20 @@ def _bindable(host: str, port: int) -> bool:
                 return False
             raise
     return True
+
+
+CONTAINER_MARKERS = (Path("/.dockerenv"), Path("/run/.containerenv"))  # Docker, Podman
+
+
+def listen_host(configured: str, markers: tuple[Path, ...] = CONTAINER_MARKERS) -> str:
+    """Where the server listens. Inside JobRadar's Docker image (which sets JOBRADAR_CONTAINER=1)
+    a published port only reaches a server on every interface of the container, so it listens
+    there; docker-compose.yml publishes it on the host's 127.0.0.1 only. Anywhere else, the
+    configured host (127.0.0.1)."""
+    in_container = any(m.exists() for m in markers)
+    if os.environ.get("JOBRADAR_CONTAINER") == "1" and in_container:
+        return "0.0.0.0"  # noqa: S104 (the container's own interfaces; see docker-compose.yml)
+    return configured
 
 
 def free_port(host: str, port: int) -> int:
@@ -69,14 +85,15 @@ def make_server(
                 yield
 
     web = settings.config.web
-    port = free_port(web.host, web.port)
+    listen = listen_host(web.host)
+    port = free_port(listen, web.port)
     if port != web.port:
         log.warning("Port %d is in use; the dashboard took %d instead", web.port, port)
     host = f"[{web.host}]" if ":" in web.host else web.host
     log.info("Dashboard: http://%s:%d", host, port)
     config = uvicorn.Config(
         create_app(settings, repo, queue=queue, wake=wake),
-        host=web.host,
+        host=listen,
         port=port,
         log_level="warning",
         access_log=False,
