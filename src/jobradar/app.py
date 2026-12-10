@@ -307,11 +307,8 @@ def start_dashboard(
     """The dashboard's server for `jobradar run`, or None when it's off or can't start."""
     if not settings.config.web.enabled:
         return None
-    try:
-        from jobradar.web.server import NoFreePort, make_server
-    except ImportError:
-        log.info("dashboard off: install it with `uv sync --extra web`")
-        return None
+    from jobradar.web.server import NoFreePort, make_server
+
     try:
         return make_server(settings, repo, queue, wake=wake, own_signals=False)
     except (ImportError, NoFreePort, OSError) as e:

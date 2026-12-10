@@ -9,7 +9,7 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md LICENSE config.example.yaml profile.example.yaml .env.example ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src ./src

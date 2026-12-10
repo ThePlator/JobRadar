@@ -233,7 +233,8 @@ async def _browser(probes: Probes) -> Check:
         "JavaScript pages",
         "warn",
         f"{missing}: pages that need JavaScript are read from the post text only",
-        "Optional: `uv sync --extra browser && uv run playwright install chromium`.",
+        "Optional: install the `browser` extra (`uv sync --extra browser`, or "
+        "`pip install 'jobradar-agent[browser]'`), then `playwright install chromium`.",
     )
 
 
@@ -302,8 +303,6 @@ async def _dashboard(settings: Settings, probes: Probes, quick: bool) -> list[Ch
     web = settings.config.web
     if not web.enabled:
         return [Check("Dashboard", "off", "web.enabled: false")]
-    if importlib.util.find_spec("fastapi") is None:
-        return [Check("Dashboard", "warn", "not installed", "`uv sync --extra web`.")]
     address = f"http://{web.host}:{web.port}"
     checks = [
         Check("Dashboard", "ok", f"{address} is free")

@@ -609,7 +609,7 @@ def _format_errors(source: str, err: ValidationError) -> str:
 
 def load_config(path: Path = DEFAULT_CONFIG_PATH) -> AppConfig:
     if not path.is_file():
-        raise ConfigError(f"{path} not found. Copy config.example.yaml to {path} and edit it.")
+        raise ConfigError(f"{path} not found. Run `jobradar init` to make it.")
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except yaml.YAMLError as e:

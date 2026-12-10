@@ -1,4 +1,4 @@
-"""JobRadar: watch job channels, rank postings, build tailored resumes, track it all in Notion."""
+"""JobRadar: find jobs, score them against your profile, build a one-page resume for each."""
 
 import os
 from importlib.metadata import PackageNotFoundError, version

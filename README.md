@@ -102,7 +102,7 @@ Anything you write outside the agent-owned "JobRadar" toggle on a page is never 
 **1. Install**
 
 ```bash
-git clone https://github.com/ThePlator/JobRadar.git && cd JobRadar && uv sync --extra web
+git clone https://github.com/ThePlator/JobRadar.git && cd JobRadar && uv sync
 ```
 
 **2. Set up**

@@ -6,6 +6,11 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Changed
 
+**Install it without cloning the repo**
+- `pip install jobradar-agent` (or `uv tool install jobradar-agent`), then `jobradar init` in any folder: setup no longer needs the example files from a clone.
+- The dashboard now comes with every install. `uv sync --extra web` still works, but plain `uv sync` is enough.
+- A missing `config/config.yaml` or `config/profile.yaml` now tells you to run `jobradar init`.
+
 **Notion is off by default**
 - JobRadar keeps every job, status and resume in its own database and shows them on the dashboard, so Notion now starts switched off. If you still want Notion, add `notion:` with `enabled: true` to `config/config.yaml`.
 

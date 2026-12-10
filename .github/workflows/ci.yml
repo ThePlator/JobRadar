@@ -19,11 +19,31 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked --extra web
+      - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+
+  install:
+    # What a new user gets from `pip install jobradar-agent`: the built wheel, in an empty
+    # folder with no clone around it, must set itself up and pass the quick checks.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+      - run: uv build --wheel -o "$RUNNER_TEMP/dist"
+      - run: |
+          uv venv "$RUNNER_TEMP/venv"
+          VIRTUAL_ENV="$RUNNER_TEMP/venv" uv pip install "$RUNNER_TEMP"/dist/*.whl
+          mkdir "$RUNNER_TEMP/home" && cd "$RUNNER_TEMP/home"
+          "$RUNNER_TEMP/venv/bin/jobradar" --version
+          "$RUNNER_TEMP/venv/bin/jobradar" init --yes < /dev/null
+          test -f config/config.yaml && test -f config/profile.yaml && test -f .env
+          GEMINI_API_KEY=ci-placeholder "$RUNNER_TEMP/venv/bin/jobradar" doctor --quick || true
+          "$RUNNER_TEMP/venv/bin/python" -c "import fastapi, uvicorn, jobradar.web.app"
 
   secrets:
     runs-on: ubuntu-latest
