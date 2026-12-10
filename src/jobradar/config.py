@@ -494,7 +494,7 @@ class NotionConfig(_Strict):
     """Notion as a second place to track jobs. The dashboard has everything Notion shows, so
     Notion can be switched off: then no Notion key is needed and nothing is sent there."""
 
-    enabled: bool = True
+    enabled: bool = False
 
 
 class AppConfig(_Strict):
