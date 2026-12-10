@@ -121,4 +121,4 @@ web:                      # the dashboard at http://127.0.0.1:8080 (needs `uv sy
   # url: https://laptop.tail1234.ts.net   # open it from your phone via Tailscale: docs/PHONE.md
 
 notion:                   # Notion as a second place to track jobs (the dashboard has it all)
-  enabled: true           # false: no Notion key needed and nothing is sent there
+  enabled: false          # true: also send jobs to Notion (needs NOTION_TOKEN in .env)

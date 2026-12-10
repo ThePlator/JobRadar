@@ -730,7 +730,9 @@ def test_web_url_is_the_phone_address(repo: Repo, clock: FakeClock) -> None:
         follow_redirects=False,
     )  # fmt: skip
     assert from_phone.status_code == 303 and repo.get_job("a").status == "shortlisted"
-    assert AppConfig.model_validate({"sources": {"telegram": {"enabled": False}}}).notion.enabled
+    assert not AppConfig.model_validate(
+        {"sources": {"telegram": {"enabled": False}}}
+    ).notion.enabled
 
 
 async def test_pipeline_without_notion_drops_notion_tasks(repo: Repo, queue: TaskQueue) -> None:

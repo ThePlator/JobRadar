@@ -78,7 +78,7 @@ flowchart TB
 
 **Email.** Alerts, digests and reminders have **I applied** and **Not interested** buttons that work from your phone's mail app.
 
-**Notion (optional).** Each job can also be one page in a Notion database; JobRadar adds any columns it needs on start. Set `notion.enabled: false` to skip Notion entirely: no Notion account or key is needed, and the dashboard shows everything below.
+**Notion (optional, off by default).** JobRadar keeps everything in its own database and shows it on the dashboard. If you also want each job as a page in a Notion database, set `notion.enabled: true` and add your Notion keys; JobRadar adds any columns it needs on start.
 
 | Property | What it shows |
 |---|---|

@@ -18,7 +18,11 @@ def settings(**notify: Any) -> Settings:
     notify.setdefault("dry_run", False)  # these tests check real sending
     return Settings(
         config=AppConfig.model_validate(
-            {"sources": {"telegram": {"enabled": False}}, "notify": notify}
+            {
+                "sources": {"telegram": {"enabled": False}},
+                "notify": notify,
+                "notion": {"enabled": True},
+            }
         ),
         secrets=Secrets.model_validate(
             {

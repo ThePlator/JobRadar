@@ -439,7 +439,7 @@ Config: `web: {enabled: true, host: 127.0.0.1, port: 8080}`. Dependencies `fasta
 - [x] Buttons: `pipeline/status_rules.py` shared with the email buttons; status buttons and Change status menu; page token on every POST and a Host header check; Notion write queued like the email buttons
 - [x] Inside `jobradar run` (one thing to start); resume and cover letter links with the ATS report (files served by artifact id, never by path); Build resume button; follow-up and company-reply chips
 - [x] Skills page, full-text search, phone layout, light and dark themes matching the site; alert and digest emails link to the job page too
-- [x] `notion.enabled: false` stops every Notion call cleanly (and Telegram can be off too); Tailscale guide for phone access (`web.url`); README and website describe the dashboard. Whether to switch Notion off is decided after a week of use
+- [x] `notion.enabled: false` stops every Notion call cleanly (and Telegram can be off too); Tailscale guide for phone access (`web.url`); README and website describe the dashboard. Decided 2026-12-10: Notion is off and off by default; the SQLite database and the dashboard are the tracker
 
 **Security** (from the first step that has buttons): any site open in the same browser can send requests to `127.0.0.1:8080`, so every POST needs a token only JobRadar's pages carry; requests with a foreign `Host` are rejected (DNS rebinding); the server listens on 127.0.0.1 only, and the phone goes through Tailscale, never `0.0.0.0`; Jinja2 autoescape on.
 
@@ -452,7 +452,7 @@ Config: `web: {enabled: true, host: 127.0.0.1, port: 8080}`. Dependencies `fasta
 
 **Later: React.** Moves to React when the page needs things htmx makes awkward: a drag-and-drop board, charts of applications over time, offline use on the phone. Then: Vite + React + TypeScript in a top-level `frontend/` folder, reading the `/api/` JSON; CI builds it into `web/static/app/` so the Python package still needs no Node at install time; the htmx pages stay until every page has a React version.
 
-**Exit gate:** a full week of applying and updating statuses without opening Notion.
+**Exit gate:** a full week of applying and updating statuses without opening Notion. Met; Notion switched off 2026-12-10.
 
 ---
 
@@ -467,7 +467,7 @@ reaches scored jobs in under 15 minutes with a Gemini key and a resume PDF, with
 - [x] Starter company boards per role, added by `init` and `jobradar boards starter <role>`
 - [x] `jobradar doctor`: one line per check, each with its fix; non-zero exit when broken
 - [x] Dashboard `/setup` (first run) and `/profile` (edit profile.yaml as a form)
-- [x] README quick start in four steps; `docs/COMMANDS.md`; `docs/SETUP.md`; fresh-machine timed test (automated run 2026-12-06; a new person following the README cold is still to do)
+- [x] README quick start in four steps; `docs/COMMANDS.md`; `docs/SETUP.md`; fresh-machine timed test (automated run 2026-12-06; the owner's own run with a real key 2026-12-10)
 
 ---
 
@@ -490,7 +490,7 @@ Plan: the review only runs when you ask. Issues #135, #136, #137.
 - [ ] Docs: setup walkthrough with screenshots, Telegram / Notion / Google / Gemini / email app-password guides, troubleshooting, plugin authoring guide (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`, issue/PR templates done)
 - [ ] CI: Docker build, template compile, gitleaks, Dependabot
 - [ ] Release: tag `v1.0.0`, publish the image and the PyPI package `jobradar-agent`
-- [ ] Fresh-machine test: someone new follows the README cold
+- [x] Fresh-machine test: the README followed cold with a real key (2026-12-10)
 
 **Exit gate:** a new user is running it in under 15 minutes.
 

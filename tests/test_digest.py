@@ -28,6 +28,7 @@ def settings(**notify: Any) -> Settings:
             {
                 "sources": {"telegram": {"enabled": False}},
                 "notify": notify,
+                "notion": {"enabled": True},  # the emails link to Notion
                 # A profile that's always there (never the developer's own config/).
                 "matching": {"profile_path": str(EXAMPLE_PROFILE)},
             }

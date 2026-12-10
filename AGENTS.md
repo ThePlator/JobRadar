@@ -2,7 +2,7 @@
 
 Read this first. It says what JobRadar is, where the work stands, the conventions to follow, the
 decisions already made (don't reopen them without the owner), and what comes next.
-Last updated: 2026-12-06.
+Last updated: 2026-12-10.
 
 ## 1. What this is
 
@@ -22,7 +22,7 @@ roles. It:
    "Not interested" buttons.
 5. **Builds a one-page LaTeX resume** per job, using only facts from `profile.yaml`.
 6. **Shows everything on a local dashboard** (FastAPI + Jinja, http://127.0.0.1:8080), optionally
-   mirrored to Notion.
+   mirrored to Notion if switched on (off by default).
 
 JobRadar never applies for the user. The user reviews and submits every application.
 
@@ -36,13 +36,13 @@ JobRadar never applies for the user. The user reviews and submits every applicat
 | v0.3 Resume | profile.yaml, LaTeX templates, grounding checker, ATS check, auto + Shortlisted triggers | done |
 | v0.4 Apply kit | form answers, cover letter, forward-to-add, follow-ups, company replies | done |
 | v0.5 Dashboard | Today, Applications board, All jobs (full-text search), Skills (what jobs really want), Digest, job pages with resumes; interviews by source; phone via Tailscale; Notion and Telegram optional | done (PRs #68-#93) |
-| Matching with Jev | TypeSafe's Jev answers match questions with calibrated confidence, beside Gemini first | **next**, waiting for the owner's TypeSafe key |
-| Resume review panel | designed, see section 7 | planned |
-| Easy onboarding | resume import, guided `init`, starter boards, `doctor`, Setup and Profile pages, jobs on the first run, four-step quick start | done (issues #119-#125); a new person's cold run of the README is still to do |
+| Resume review panel | `jobradar resume review`, `--apply`, the job page's Review button; on demand only | done (PRs #138-#140) |
+| Easy onboarding | resume import, guided `init`, starter boards, `doctor`, Setup and Profile pages, jobs on the first run, four-step quick start | done (issues #119-#125); tested by the owner 2026-12-10 |
+| Matching with Jev | TypeSafe's Jev answers match questions with calibrated confidence, beside Gemini first | waiting for the owner's TypeSafe key |
 | v1.0 Public release | Docker image, PyPI `jobradar-agent`, setup guide, WhatsApp experimental | planned |
 
-Open decision: after a week of using the dashboard (around 2026-10-29) the owner decides whether
-to switch Notion off (`notion.enabled: false`).
+Notion is off (decided 2026-12-10): everything lives in JobRadar's own SQLite database and the
+dashboard. `notion.enabled` defaults to false; the Notion code stays for anyone who wants it.
 
 `PLAN.md` is the detailed roadmap with checkboxes; `CHANGELOG.md` (`[Unreleased]`) lists what has
 shipped. Keep both current when you finish a step.
@@ -142,6 +142,8 @@ Everything runs as tasks on a durable SQLite-backed queue (`queue/`), so a resta
 - LLMs: hosted Gemini or Groq through LiteLLM; extraction model `gemini-flash-lite-latest`;
   writer model `gemini-flash-latest` (Gemini Pro has no free quota for the owner).
 - Notifications by email (SMTP), not a Telegram bot. Telegram is a job source only.
+- Notion is off by default (2026-12-10): the SQLite database and the dashboard are the tracker.
+  Don't build new features on Notion.
 - Owner's filters: batch years 2025-2026, anywhere in India plus remote, `branch_strict: true`
   (CSE/IT-only posts are hidden), alert at score 75.
 - Resumes are local PDFs (no Google Drive for now), built from the owner's LaTeX layout.
@@ -152,21 +154,14 @@ Everything runs as tasks on a durable SQLite-backed queue (`queue/`), so a resta
 
 ## 7. What comes next
 
-1. **Jev matching** (needs the owner's TypeSafe key): run Jev beside the current matcher, compare,
-   then switch. Read the live docs at https://docs.typesafe.ai/llms.txt first.
-2. **Resume review panel** (designed, not built): on a click on a job page, code pre-checks run
-   (keyword gap, ATS check, one page), then 5 reviewer LLM calls in parallel (recruiter 0.20,
-   tech lead 0.30, ATS/keywords 0.20, devil's advocate 0.15, impact editor 0.15), merged in code.
-   Findings must quote the resume exactly or are dropped. "Apply fixes" re-tailors, re-runs the
-   grounding check (always code, never an LLM), recompiles and re-reviews: at most 2 rounds, stop
-   when there are no blockers.
-3. **Notion decision** around 2026-10-29.
-4. **More sources**: SuccessFactors readers starting with Wipro's sitemap; finding a company's
+1. **v1.0**: Docker image, PyPI release `jobradar-agent`, a tagged release; WhatsApp as an
+   experimental source.
+2. **More sources**: SuccessFactors readers starting with Wipro's sitemap; finding a company's
    boards from its name.
-5. **Easy onboarding**: done (`docs/plans/easy-onboarding.md`). Left: a new person follows the
-   README cold with their own key, and we time it (goal: scored jobs in under 15 minutes).
-6. **v1.0**: Docker image, PyPI release, a setup guide that gets a new user running in under 15
-   minutes; WhatsApp as an experimental source.
+3. **Jev matching** (needs the owner's TypeSafe key): run Jev beside the current matcher, compare,
+   then switch. Read the live docs at https://docs.typesafe.ai/llms.txt first.
+4. **MCP server** (proposed): `jobradar mcp`, a stdio server with read tools plus status, add and
+   resume.
 
 ## 8. Working with the owner
 
