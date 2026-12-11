@@ -60,3 +60,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t jobradar:ci .
+      - name: Set up in the image, like a new user
+        run: |
+          mkdir radar && chmod 777 radar
+          docker run --rm -v "$PWD/radar:/radar" jobradar:ci init --yes < /dev/null
+          test -f radar/config/config.yaml && test -f radar/config/profile.yaml && test -f radar/.env
+          docker run --rm -v "$PWD/radar:/radar" jobradar:ci doctor --quick || true
+      - name: Resumes build with no network (LaTeX packages are in the image)
+        run: docker run --rm --network none --entrypoint python jobradar:ci -m jobradar.resume.warm
+      - name: The dashboard answers on the host's 127.0.0.1 only
+        run: |
+          docker run -d --name web -v "$PWD/radar:/radar" -p 127.0.0.1:8080:8080 jobradar:ci web
+          for i in $(seq 30); do curl -fs http://127.0.0.1:8080/static/app.css > /dev/null && break; sleep 1; done
+          curl -fs http://127.0.0.1:8080/ | grep -q "<title>Today"
+          ! curl -fs --max-time 3 "http://$(hostname -I | cut -d' ' -f1):8080/" > /dev/null
+          docker logs web

@@ -11,3 +11,7 @@ docs
 tests
 **/__pycache__
 *.session
+site
+brag-output
+data-backup
+.claude

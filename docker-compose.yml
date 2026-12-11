@@ -1,14 +1,20 @@
+# JobRadar in Docker. From the folder with this file:
+#   docker compose run --rm jobradar init     guided setup (writes config/, .env here)
+#   docker compose up -d                      start it; open http://127.0.0.1:8080
+#   docker compose logs -f                    watch it
+# Everything it keeps (config/, data/, output/, .env) stays in this folder, as without Docker.
 services:
   jobradar:
-    build: .
+    build:
+      context: .
+      args:
+        BROWSER: "0"            # "1" adds Chromium for JavaScript-only job pages (about 400 MB)
     image: jobradar:local
     restart: unless-stopped
-    env_file: .env
     volumes:
-      - ./data:/app/data        # SQLite, Telegram session, Drive token
-      - ./output:/app/output    # PDFs
-      - ./config:/app/config    # config.yaml, profile.yaml, custom templates
+      - ./:/radar
+    ports:
+      - "127.0.0.1:8080:8080"   # this computer only; never drop the 127.0.0.1
+    stop_grace_period: 30s
 
-  # Added in later releases (see PLAN.md):
-  # browser:   Playwright Chromium for JavaScript pages            (v0.2)
-  # wa-bridge: Node WhatsApp sidecar, `profiles: [whatsapp]`        (v1.0, experimental)
+  # wa-bridge: Node WhatsApp sidecar, `profiles: [whatsapp]` (experimental, issue #147)

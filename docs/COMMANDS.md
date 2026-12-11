@@ -66,6 +66,21 @@ To run it in the foreground instead (stops when you close the terminal):
 uv run jobradar run
 ```
 
+### With Docker
+
+The image has everything: the dashboard, Tectonic for resume PDFs (with its LaTeX packages already downloaded) and, if you ask for it, Chromium for JavaScript pages. Your `config/`, `data/`, `output/` and `.env` stay in the folder with `docker-compose.yml`, the same as without Docker.
+
+| What | Command |
+|---|---|
+| Set up (once) | `docker compose run --rm jobradar init` |
+| Start | `docker compose up -d`, then open http://127.0.0.1:8080 |
+| Stop | `docker compose down` |
+| Watch it | `docker compose logs -f` |
+| Any command | `docker compose run --rm jobradar <command>`, for example `doctor` |
+| Update | `git pull`, then `docker compose up -d --build` |
+
+The dashboard is published on this computer's 127.0.0.1 only. Keep the `127.0.0.1:` in `ports:`; without it, anyone on your network could open your jobs. For JavaScript-only job pages, set `BROWSER: "1"` under `build: args:` in `docker-compose.yml` (adds about 400 MB). The container runs as user id 1000; if your own id is different (`id -u`), it can't write to the folder.
+
 On every start, JobRadar catches up on Telegram posts it missed, re-scores open jobs if you changed weights or thresholds, re-matches them if you edited your profile, and schedules the next digest.
 
 ## JobRadar commands
