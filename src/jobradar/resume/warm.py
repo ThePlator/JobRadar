@@ -17,11 +17,13 @@ from jobradar.profile import load_profile
 from jobradar.resume.compile import CompileError, compile_pdf
 from jobradar.resume.render import content_from_profile, render
 
+TIMEOUT = 600  # the first run downloads the LaTeX packages
+
 
 async def warm(template: str = "classic") -> Path:
     tex = render(content_from_profile(load_profile(example_file("profile.example.yaml"))), template)
     out = Path(tempfile.mkdtemp(prefix="jobradar-warm-")) / "example.pdf"
-    return await compile_pdf(tex, out)
+    return await compile_pdf(tex, out, time_limit=TIMEOUT)
 
 
 def main() -> None:

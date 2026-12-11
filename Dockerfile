@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # JobRadar with everything it needs: the dashboard, Tectonic for resume PDFs (its LaTeX
 # packages already downloaded) and, with --build-arg BROWSER=1, Chromium for JavaScript pages.
 # Your config, data, PDFs and .env live in the folder mounted at /radar (docker-compose.yml).
@@ -13,23 +12,16 @@ ENV UV_COMPILE_BYTECODE=1 \
 # Tectonic: one binary, pinned and checked.
 ARG TARGETARCH
 ARG TECTONIC=0.17.0
+COPY docker/fetch_tectonic.py /tmp/
 RUN set -eu; \
     case "${TARGETARCH:-amd64}" in \
       amd64) triple=x86_64-unknown-linux-musl; sum=8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7 ;; \
       arm64) triple=aarch64-unknown-linux-musl; sum=b10954a95404f3ab2328d2fa59a5ebab8e657f893fab096f98be8db7c0c979b8 ;; \
       *) echo "no Tectonic build for ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
-    python - "$TECTONIC" "$triple" "$sum" <<'EOF'
-import hashlib, io, sys, tarfile, urllib.request
-v, triple, want = sys.argv[1:4]
-url = (f"https://github.com/tectonic-typesetting/tectonic/releases/download/"
-       f"tectonic%40{v}/tectonic-{v}-{triple}.tar.gz")
-data = urllib.request.urlopen(url, timeout=120).read()
-if hashlib.sha256(data).hexdigest() != want:
-    sys.exit("Tectonic download doesn't match its checksum")
-with tarfile.open(fileobj=io.BytesIO(data)) as tar:
-    tar.extract("tectonic", "/usr/local/bin", filter="data")
-EOF
+    python /tmp/fetch_tectonic.py "$TECTONIC" "$triple" "$sum"; \
+    rm /tmp/fetch_tectonic.py; \
+    tectonic --version
 
 WORKDIR /app
 

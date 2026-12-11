@@ -36,7 +36,7 @@ INSTALL_HINT = (
 )
 
 
-async def compile_pdf(tex: str, pdf_path: Path) -> Path:
+async def compile_pdf(tex: str, pdf_path: Path, time_limit: float = TIMEOUT) -> Path:
     """Compile and write the PDF to `pdf_path`. Raises CompileError."""
     command = engine()
     if command is None:
@@ -52,11 +52,11 @@ async def compile_pdf(tex: str, pdf_path: Path) -> Path:
             stderr=asyncio.subprocess.STDOUT,
         )
         try:
-            output, _ = await asyncio.wait_for(proc.communicate(), TIMEOUT)
+            output, _ = await asyncio.wait_for(proc.communicate(), time_limit)
         except TimeoutError:
             proc.kill()
             await proc.wait()
-            raise CompileError(f"LaTeX took longer than {TIMEOUT} s") from None
+            raise CompileError(f"LaTeX took longer than {time_limit:g} s") from None
         built = work / "resume.pdf"
         if proc.returncode != 0 or not built.is_file():
             log_path = pdf_path.with_suffix(".log")
