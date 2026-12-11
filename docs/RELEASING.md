@@ -35,10 +35,15 @@ These can't be done from code; the owner does them on the websites.
 | `v1.0.0rc1` (also `a1`, `b1`, `.dev1`) | TestPyPI | `1.0.0rc1` only | `[Unreleased]`, marked pre-release |
 | `v1.0.0` | PyPI | `1.0.0` and `latest` | `[1.0.0]` |
 
-Try a pre-release from TestPyPI (its dependencies come from the real PyPI):
+Try a pre-release from TestPyPI in a fresh virtual environment. Take only JobRadar from
+TestPyPI and everything else from PyPI: anyone can upload to TestPyPI, and it has broken copies
+of packages like `fastapi` that pip would otherwise pick.
 
 ```bash
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ jobradar-agent==1.0.0rc1
+python3 -m venv /tmp/rc && /tmp/rc/bin/pip install --no-deps -i https://test.pypi.org/simple/ jobradar-agent==1.0.0rc1
+```
+```bash
+/tmp/rc/bin/pip install jobradar-agent==1.0.0rc1 && /tmp/rc/bin/jobradar --version
 ```
 
 If a run fails before the `pypi` job, fix it, delete the tag (`git push origin :v1.0.0rc1`,
