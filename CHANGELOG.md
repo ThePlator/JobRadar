@@ -1,8 +1,12 @@
 # Changelog
 
-All notable changes to JobRadar are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions will follow [Semantic Versioning](https://semver.org/) from the first release.
+All notable changes to JobRadar are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-11
+
+The first public release. Install it with `uv tool install jobradar-agent`, `pip install jobradar-agent`, or Docker (`ghcr.io/theplator/jobradar`), then run `jobradar init`: see the [quick start](https://github.com/ThePlator/JobRadar#quick-start). Everything below is what JobRadar does today.
 
 ### Changed
 

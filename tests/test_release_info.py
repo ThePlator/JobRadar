@@ -54,6 +54,12 @@ def test_a_final_release_needs_its_section() -> None:
         release_info.release_info("v1.2.0", pyproject("1.2.0"), CHANGELOG)
 
 
-def test_the_real_changelog_has_notes_for_the_next_pre_release() -> None:
+def test_the_current_version_can_be_tagged() -> None:
+    """pyproject.toml's version has release notes, so tagging it won't fail on the CHANGELOG."""
     root = Path(__file__).parent.parent
-    assert release_info.section((root / "CHANGELOG.md").read_text(), "Unreleased")
+    pyproject = (root / "pyproject.toml").read_text()
+    version = release_info.tomllib.loads(pyproject)["project"]["version"]
+    _, _, notes = release_info.release_info(
+        f"v{version}", pyproject, (root / "CHANGELOG.md").read_text()
+    )
+    assert notes
