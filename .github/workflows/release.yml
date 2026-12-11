@@ -1,0 +1,113 @@
+# A release, from a pushed tag: `git tag v1.0.0 && git push origin v1.0.0`.
+# The tag must equal `version` in pyproject.toml. Everything in CI runs first; then the wheel and
+# sdist go to PyPI (pre-releases like v1.0.0rc1 to TestPyPI), the image to
+# ghcr.io/theplator/jobradar (`latest` moves on final releases only), and a GitHub release gets
+# that version's CHANGELOG section. Publishing uses trusted publishing: no token is stored.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      prerelease: ${{ steps.info.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: info
+        run: python3 scripts/release_info.py "$GITHUB_REF_NAME" notes.md >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  ci:
+    needs: info
+    uses: ./.github/workflows/ci.yml
+
+  dist:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    needs: [info, dist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: ${{ needs.info.outputs.prerelease == 'true' && 'https://test.pypi.org/p/jobradar-agent' || 'https://pypi.org/p/jobradar-agent' }}
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          repository-url: ${{ needs.info.outputs.prerelease == 'true' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+
+  image:
+    needs: [info, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/theplator/jobradar
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ needs.info.outputs.version }}
+            type=raw,value=latest,enable=${{ needs.info.outputs.prerelease != 'true' }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  github-release:
+    needs: [info, pypi, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: .
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PRE: ${{ needs.info.outputs.prerelease == 'true' && '--prerelease' || '--latest' }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          --title "JobRadar $GITHUB_REF_NAME" --notes-file notes.md $PRE
+          *.whl *.tar.gz
