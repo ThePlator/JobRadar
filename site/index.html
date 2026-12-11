@@ -449,7 +449,7 @@ Your Name</pre>
           <td class="flap st">Arrived</td>
           <td class="flap pf">Resumes</td>
         </tr>
-        <tr class="arriving" data-say="Easy setup has arrived, on the Setup platform. About 15 minutes from clone to your first jobs: one guided command asks for your key and your resume, makes your profile from it, and picks company boards for your roles.">
+        <tr class="arriving" data-say="Easy setup has arrived, on the Setup platform. About 15 minutes from install to your first jobs: one guided command asks for your key and your resume, makes your profile from it, and picks company boards for your roles.">
           <td><button type="button" class="flap" aria-pressed="false">Easy setup</button></td>
           <td class="flap st">Arrived</td>
           <td class="flap pf">Setup</td>
@@ -458,6 +458,11 @@ Your Name</pre>
           <td><button type="button" class="flap" aria-pressed="false">Interviews by source</button></td>
           <td class="flap st">Arrived</td>
           <td class="flap pf">Stats</td>
+        </tr>
+        <tr class="arriving" data-say="One-line install has arrived, on the Setup platform. Install JobRadar with uv, pip or Docker, without cloning anything. The Docker image already has LaTeX for resume PDFs.">
+          <td><button type="button" class="flap" aria-pressed="false">One-line install</button></td>
+          <td class="flap st">Arrived</td>
+          <td class="flap pf">Setup</td>
         </tr>
         <tr class="expected" data-say="Matching with Jev is expected soon, on the Matching platform. TypeSafe's Jev answers the match questions with calibrated confidence, run beside the current model first so the two can be compared.">
           <td><button type="button" class="flap" aria-pressed="false">Matching with Jev</button></td>
@@ -479,11 +484,6 @@ Your Name</pre>
           <td class="flap st">Scheduled later</td>
           <td class="flap pf">Boards</td>
         </tr>
-        <tr class="scheduled" data-say="One-line install is scheduled for later, on the Setup platform. A Docker image and a pip package, so JobRadar runs without cloning anything.">
-          <td><button type="button" class="flap" aria-pressed="false">One-line install</button></td>
-          <td class="flap st">Scheduled later</td>
-          <td class="flap pf">Setup</td>
-        </tr>
         </tbody>
       </table>
     </div>
@@ -494,20 +494,21 @@ Your Name</pre>
 <section class="run" id="run">
   <div class="run-copy">
     <h2>Wake up your own Blip</h2>
-    <p>You'll need Python 3.11 or newer, <a href="https://docs.astral.sh/uv/">uv</a>, a free Gemini key and your resume as a PDF. Email alerts, Telegram and Notion are optional: your own dashboard shows everything. Your keys go in <code>.env</code>, which never leaves your machine.</p>
-    <p class="took"><b>About 15 minutes</b> from clone to your first jobs: the install takes under a minute, the setup asks a few questions, and jobs show up minutes after you start it.</p>
+    <p>You'll need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> (or Python 3.11 and pip, or Docker), a free Gemini key and your resume as a PDF. Email alerts, Telegram and Notion are optional: your own dashboard shows everything. Your keys go in <code>.env</code>, which never leaves your machine.</p>
+    <p class="took"><b>About 15 minutes</b> from install to your first jobs: the install takes under a minute, the setup asks a few questions, and jobs show up minutes after you start it.</p>
     <p>Click a step to see what it prints on a first run. Blip sleeps until the last one.</p>
+    <p class="small">Prefer pip or Docker? Both are three commands too: see <a href="https://github.com/ThePlator/JobRadar#quick-start">the quick start</a>.</p>
     <p class="small">Something not working? <code>jobradar doctor</code> checks every part and says how to fix it. Getting each key is explained in <a href="https://github.com/ThePlator/JobRadar/blob/main/docs/SETUP.md">docs/SETUP.md</a>, every command in <a href="https://github.com/ThePlator/JobRadar/blob/main/docs/COMMANDS.md">docs/COMMANDS.md</a>.</p>
   </div>
   <div class="bed">
     <svg class="blip bed-blip sleep" viewBox="0 0 200 230" aria-hidden="true"><use href="#blip"/></svg>
     <ol class="term big steps">
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">1</span><code>git clone https://github.com/ThePlator/JobRadar<br>cd JobRadar &amp;&amp; uv sync --extra web</code></button><button type="button" class="copy" aria-label="Copy command" data-copy="git clone https://github.com/ThePlator/JobRadar && cd JobRadar && uv sync --extra web"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="dim">Cloning into 'JobRadar'...</span><span class="dim">Installs into .venv, nothing global: under a minute.</span></div></li>
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">2</span><code>uv run jobradar init</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">1</span><code>uv tool install jobradar-agent</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
+        <div class="out" hidden><span class="dim">Installed 1 executable: jobradar</span><span class="dim">In its own environment, nothing else touched: under a minute.</span></div></li>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">2</span><code>mkdir ~/jobradar &amp;&amp; cd ~/jobradar<br>jobradar init</code></button><button type="button" class="copy" aria-label="Copy command" data-copy="mkdir ~/jobradar && cd ~/jobradar && jobradar init"><svg class="i"><use href="#i-copy"/></svg></button></div>
         <div class="out" hidden><span>GEMINI_API_KEY (from https://aistudio.google.com/apikey; blank to skip):</span><span class="ok">✓ GEMINI_API_KEY works and is saved in .env</span><span>Your resume, to make your profile from (PDF, .txt or .md): ~/resume.pdf</span><span class="ok">✓ wrote config/profile.yaml (14 bullets): check every line later</span><span>Pick numbers or type names, comma separated [Software Engineer, Backend Engineer]: 2, 4</span><span>Watch 38 company job boards that hire for these roles, plus freehire.me's search? [Y/n]:</span><span class="cy">+ wrote config/config.yaml</span><span class="ok">✓ watching 38 company boards (`jobradar boards` lists them)</span><span class="ok">✓ Config: config.yaml and .env load</span><span class="ok">✓ Profile: config/profile.yaml</span><span class="dim">Ready: `jobradar run`.</span></div></li>
-      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">3</span><code>uv run jobradar run</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="out" hidden><span class="dim">Reads every board and scores what fits you. Leave this running; Ctrl+C puts Blip back to sleep.</span></div></li>
+      <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">3</span><code>jobradar run</code></button><button type="button" class="copy" aria-label="Copy command"><svg class="i"><use href="#i-copy"/></svg></button></div>
+        <div class="out" hidden><span class="dim">Run it from the same folder: your settings, keys and jobs live there. Reads every board and scores what fits you. Leave this running; Ctrl+C puts Blip back to sleep.</span></div></li>
       <li class="step"><div class="cmd"><button type="button" class="open" aria-expanded="false"><span class="n">4</span><code>open http://127.0.0.1:8080</code></button><button type="button" class="copy" aria-label="Copy address" data-copy="http://127.0.0.1:8080"><svg class="i"><use href="#i-copy"/></svg></button></div>
         <div class="out" hidden><span class="dim">Blip is awake. Your first jobs show up within minutes, best matches first.</span></div></li>
     </ol>

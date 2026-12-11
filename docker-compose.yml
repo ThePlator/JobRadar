@@ -1,15 +1,17 @@
-# JobRadar in Docker. From the folder with this file:
+# JobRadar in Docker (docs/SETUP.md#docker). From the folder with this file:
 #   docker compose run --rm jobradar init     guided setup (writes config/, .env here)
 #   docker compose up -d                      start it; open http://127.0.0.1:8080
 #   docker compose logs -f                    watch it
+#   docker compose pull && docker compose up -d   update
 # Everything it keeps (config/, data/, output/, .env) stays in this folder, as without Docker.
 services:
   jobradar:
+    image: ghcr.io/theplator/jobradar:latest
+    # From a clone, `docker compose up -d --build` builds the image here instead.
     build:
       context: .
       args:
         BROWSER: "0"            # "1" adds Chromium for JavaScript-only job pages (about 400 MB)
-    image: jobradar:local
     restart: unless-stopped
     volumes:
       - ./:/radar
