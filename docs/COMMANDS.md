@@ -386,4 +386,4 @@ uv run pre-commit install
 ```
 Runs the checks (and secret scanning) on every commit.
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full workflow.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full workflow, and [RELEASING.md](RELEASING.md) for making a release.
