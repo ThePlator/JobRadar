@@ -3,6 +3,9 @@
 The [quick start](../README.md#quick-start) gets you running with one key. This page explains how
 to get each key, in the order you're likely to need them. Only the first is required.
 
+Commands are written as `jobradar …`. With Docker, run `docker compose run --rm jobradar …`
+instead; from a clone of the code, `uv run jobradar …`.
+
 `jobradar init` asks for these and saves them in `.env` for you; you can also add them to `.env`
 yourself (one `NAME=value` per line) and run `jobradar doctor` to check them.
 
@@ -62,28 +65,76 @@ The login is saved in `data/tg.session`. Treat it like a password: it opens your
 
 ## 4. Resume PDFs (optional)
 
-JobRadar builds a one-page resume per job with LaTeX. Install one of:
+JobRadar builds a one-page resume per job with LaTeX. The Docker image already has it. Otherwise
+install one of:
 
-- [Tectonic](https://tectonic-typesetting.github.io): one program that downloads what it needs.
+- [Tectonic](https://tectonic-typesetting.github.io/en-US/install.html): one program that downloads
+  the LaTeX packages it needs the first time (that first resume takes a minute or two).
 - TeX Live: `sudo apt install texlive-latex-extra` on Ubuntu or Debian.
 
 `jobradar doctor` says whether one is found.
 
 ## 5. Pages that need JavaScript (optional)
 
-A few career sites only show their jobs after running JavaScript. To read those too:
+A few career sites only show their jobs after running JavaScript. To read those too, add the
+`browser` extra and download Chromium (about 400 MB). With uv:
 
 ```bash
-uv sync --extra browser && uv run playwright install chromium
+uv tool install --force 'jobradar-agent[browser]' --with-executables-from playwright
 ```
+```bash
+playwright install chromium
+```
+
+With pip, in the same virtual environment:
+
+```bash
+~/.jobradar/bin/pip install 'jobradar-agent[browser]' && ~/.jobradar/bin/playwright install chromium
+```
+
+With Docker, set `BROWSER: "1"` under `build: args:` in `docker-compose.yml`, then build your
+own image with `docker compose up -d --build` (this needs the whole repository, not just the
+compose file). From a clone: `uv sync --extra browser && uv run playwright install chromium`.
+
+## Docker
+
+The image has JobRadar, the dashboard and LaTeX for resume PDFs. Your `config/`, `data/`,
+`output/` and `.env` live in the folder with `docker-compose.yml`, the same as without Docker,
+so you can switch either way.
+
+```bash
+mkdir ~/jobradar && cd ~/jobradar && curl -fsSLO https://raw.githubusercontent.com/ThePlator/JobRadar/main/docker-compose.yml
+```
+
+Copy your resume PDF into this folder, then run the guided setup and give the file's name when
+it asks (the container only sees this folder):
+
+```bash
+docker compose run --rm jobradar init
+```
+
+| What | Command |
+|---|---|
+| Start (keeps running, restarts with the computer) | `docker compose up -d` |
+| Open the dashboard | http://127.0.0.1:8080 |
+| Watch the log | `docker compose logs -f` |
+| Stop | `docker compose down` |
+| Any other command | `docker compose run --rm jobradar doctor` (or `boards`, `stats`, …) |
+| Update | `docker compose pull && docker compose up -d` |
+
+The dashboard is published on this computer's 127.0.0.1 only. Keep the `127.0.0.1:` in `ports:`;
+without it, anyone on your network could open your jobs. The container runs as user id 1000 (the
+first user on most Linux machines). If `id -u` prints something else and the setup says it can't
+write, give that user the folder: `sudo chown -R 1000 .`
 
 ## Check everything
 
 ```bash
-uv run jobradar doctor
+jobradar doctor
 ```
 
 One line per part: `✓` works, `!` is an optional extra, `✗` needs fixing, with the fix under it.
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md) explains every message.
 
 For Notion, the dashboard on your phone, and every setting, see [COMMANDS.md](COMMANDS.md) and
 [PHONE.md](PHONE.md).

@@ -97,33 +97,67 @@ Anything you write outside the agent-owned "JobRadar" toggle on a page is never 
 
 ## Quick start
 
-**You need:** Python 3.11+, [uv](https://docs.astral.sh/uv/), and a free [Gemini API key](https://aistudio.google.com/apikey) ([how to get one](docs/SETUP.md#1-an-ai-key-required)). Have your resume handy as a PDF.
+**You need:** a free [Gemini API key](https://aistudio.google.com/apikey) ([how to get one](docs/SETUP.md#1-an-ai-key-required)), your resume as a PDF, and either Python 3.11+ or Docker. About 15 minutes from install to your first jobs.
 
-**1. Install**
+JobRadar keeps everything (settings, keys, jobs, resume PDFs) in the folder you run it from, so make one and always start it there.
 
-```bash
-git clone https://github.com/ThePlator/JobRadar.git && cd JobRadar && uv sync
-```
+### With uv (recommended)
 
-**2. Set up**
+[uv](https://docs.astral.sh/uv/getting-started/installation/) installs JobRadar in its own environment and puts `jobradar` on your PATH.
 
 ```bash
-uv run jobradar init
+uv tool install jobradar-agent
+```
+```bash
+mkdir ~/jobradar && cd ~/jobradar && jobradar init
+```
+```bash
+jobradar run
 ```
 
-It asks for your Gemini key and tries it, then makes your profile from your resume (your name, email and phone never leave your computer). Then it asks which roles you want, your graduation year, degree and cities, and offers dozens of company job boards that hire for those roles. Email alerts, Telegram and Notion are optional extras you can say no to. Press Enter to accept a suggestion.
+Then open **http://127.0.0.1:8080**.
 
-**3. Start**
+### With pip
 
 ```bash
-uv run jobradar run
+python3 -m venv ~/.jobradar && ~/.jobradar/bin/pip install jobradar-agent
+```
+```bash
+mkdir ~/jobradar && cd ~/jobradar && ~/.jobradar/bin/jobradar init
+```
+```bash
+~/.jobradar/bin/jobradar run
 ```
 
-**4. Open http://127.0.0.1:8080.** Jobs show up within a few minutes, best matches first. Read your profile once on the **Profile** page: every resume is built only from what it says.
+Then open **http://127.0.0.1:8080**. Inside an activated virtual environment, plain `pip install jobradar-agent` and `jobradar` work too.
 
-Something not working? `uv run jobradar doctor` checks every part and says how to fix it. [docs/SETUP.md](docs/SETUP.md) shows how to get each key (Gemini, a Gmail app password for email alerts, Telegram), and how to make resume PDFs.
+### With Docker
 
-Alerts start in **dry run**: they're saved to `data/alerts/` until email is set up, so nothing is sent by surprise. Jobs that were already listed when JobRadar first reads a board are shown but never emailed; alerts are for what's posted after. To keep JobRadar running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart). Prefer Docker? See [docs/COMMANDS.md](docs/COMMANDS.md#with-docker).
+The image includes resume PDFs (LaTeX) and the dashboard. Put your resume PDF in the folder first, so the setup can read it.
+
+```bash
+mkdir ~/jobradar && cd ~/jobradar && curl -fsSLO https://raw.githubusercontent.com/ThePlator/JobRadar/main/docker-compose.yml
+```
+```bash
+docker compose run --rm jobradar init
+```
+```bash
+docker compose up -d
+```
+
+Then open **http://127.0.0.1:8080**. More in [docs/SETUP.md](docs/SETUP.md#docker).
+
+### What the setup asks
+
+`jobradar init` asks for your Gemini key and tries it, then makes your profile from your resume (your name, email and phone never leave your computer). Then it asks which roles you want, your graduation year, degree and cities, and offers dozens of company job boards that hire for those roles. Email alerts, Telegram and Notion are optional extras you can say no to. Press Enter to accept a suggestion.
+
+Jobs show up within a few minutes of starting, best matches first. Read your profile once on the **Profile** page: every resume is built only from what it says.
+
+Something not working? `jobradar doctor` checks every part and says how to fix it; [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) explains each message. [docs/SETUP.md](docs/SETUP.md) shows how to get each key (Gemini, a Gmail app password for email alerts, Telegram), and how to make resume PDFs.
+
+Alerts start in **dry run**: they're saved to `data/alerts/` until email is set up, so nothing is sent by surprise. Jobs that were already listed when JobRadar first reads a board are shown but never emailed; alerts are for what's posted after. To keep JobRadar running after you close the terminal, see [docs/COMMANDS.md](docs/COMMANDS.md#start-stop-restart).
+
+**From source** (to change the code): `git clone https://github.com/ThePlator/JobRadar.git && cd JobRadar && uv sync`, then put `uv run` before each command (`uv run jobradar init`). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Configuration
 
@@ -235,7 +269,9 @@ Most details come from free rules, and dedupe runs before any model call. With G
 
 ## Documentation
 
+- [Setup](docs/SETUP.md): getting each key, Docker, resume PDFs
 - [Commands](docs/COMMANDS.md): every command, logs, settings and fixes
+- [Troubleshooting](docs/TROUBLESHOOTING.md): what each `jobradar doctor` message means and what to do
 - [The dashboard on your phone](docs/PHONE.md): Tailscale in about ten minutes
 - [Product Requirements (PRD)](docs/PRD.md): goals, user stories, requirements, metrics, risks
 - [High-Level Design (HLD)](docs/HLD.md): architecture, flows, integrations, deployment, security

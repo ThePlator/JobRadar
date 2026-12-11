@@ -488,9 +488,9 @@ Plan: [docs/plans/v1-release.md](docs/plans/v1-release.md). Issues #148, #149, #
 - [x] Works from a pip install: example files in the package, the dashboard in every install, current metadata, CI installs the wheel in an empty folder and runs `init` (#148)
 - [x] Docker image that does everything: dashboard, Tectonic with the `classic` packages pre-warmed, Chromium behind `BROWSER=1`; compose publishes 127.0.0.1:8080 only and mounts your folder; `docker compose run --rm jobradar init`; CI sets up, builds a resume offline and checks the port in the image (#149)
 - [x] Release workflow: a `v*` tag runs CI, publishes to PyPI by trusted publishing (pre-releases to TestPyPI), pushes `ghcr.io/theplator/jobradar` for amd64 and arm64 (`latest` on final releases only) and makes a GitHub release from the CHANGELOG; steps in docs/RELEASING.md (#150)
-- [ ] Publish the Notion template and link it from the README
 - [ ] `wa-bridge/` Node sidecar + `sources/whatsapp.py` (local HTTP), off by default, with a ban-risk warning
-- [ ] Docs: setup walkthrough with screenshots, Telegram / Notion / Google / Gemini / email app-password guides, troubleshooting, plugin authoring guide (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`, issue/PR templates done)
+- [x] Install docs: uv tool, pip and Docker in the README, each three commands; SETUP.md Docker section and key guides (Gemini, Gmail app password, Telegram); TROUBLESHOOTING.md for every `doctor` message; site install snippet; every command run against a built wheel and the image (#145)
+- [ ] Docs later: screenshots in the setup walkthrough, plugin authoring guide
 - [ ] CI: Docker build, template compile, gitleaks, Dependabot
 - [ ] Release: tag `v1.0.0`, publish the image and the PyPI package `jobradar-agent`
 - [x] Fresh-machine test: the README followed cold with a real key (2026-12-10)

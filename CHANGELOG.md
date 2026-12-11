@@ -6,6 +6,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ### Changed
 
+**Install without cloning**
+- Three ways, three commands each: `uv tool install jobradar-agent`, pip in a virtual environment, or Docker with just the `docker-compose.yml` file. See the [quick start](README.md#quick-start).
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) explains every `jobradar doctor` message and what to do about it. [docs/SETUP.md](docs/SETUP.md) has a Docker section and the browser install for each method.
+
 **A Docker image with everything in it**
 - `docker compose run --rm jobradar init`, then `docker compose up -d`, and the dashboard is at http://127.0.0.1:8080. Resumes build straight away: the image has Tectonic and the LaTeX packages the resume uses. Chromium for JavaScript pages is one setting away. See [docs/COMMANDS.md](docs/COMMANDS.md#with-docker).
 - Your config, data, PDFs and `.env` stay in your folder, as without Docker. The dashboard is still reachable from this computer only.
