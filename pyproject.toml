@@ -1,6 +1,6 @@
 [project]
 name = "jobradar-agent"  # PyPI name; the CLI command and import package stay `jobradar`
-version = "0.0.1"
+version = "1.0.0rc1"
 description = "Self-hosted job-search agent: finds jobs on company boards and job channels, scores them against your profile, emails strong matches and builds a one-page resume for each."
 readme = "README.md"
 license = "MIT"
