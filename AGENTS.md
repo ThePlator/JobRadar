@@ -2,7 +2,7 @@
 
 Read this first. It says what JobRadar is, where the work stands, the conventions to follow, the
 decisions already made (don't reopen them without the owner), and what comes next.
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 ## 1. What this is
 
@@ -39,7 +39,8 @@ JobRadar never applies for the user. The user reviews and submits every applicat
 | Resume review panel | `jobradar resume review`, `--apply`, the job page's Review button; on demand only | done (PRs #138-#140) |
 | Easy onboarding | resume import, guided `init`, starter boards, `doctor`, Setup and Profile pages, jobs on the first run, four-step quick start | done (issues #119-#125); tested by the owner 2026-12-10 |
 | Matching with Jev | TypeSafe's Jev answers match questions with calibrated confidence, beside Gemini first | waiting for the owner's TypeSafe key |
-| v1.0 Public release | Docker image, PyPI `jobradar-agent`, setup guide, WhatsApp experimental | planned |
+| v1.0 Public release | PyPI `jobradar-agent`, image `ghcr.io/theplator/jobradar`, install docs for uv, pip and Docker, troubleshooting, release workflow on `v*` tags | done (PRs #151-#157) |
+| WhatsApp (experimental) | off by default, ban-risk warning | planned (issue #147) |
 
 Notion is off (decided 2026-12-10): everything lives in JobRadar's own SQLite database and the
 dashboard. `notion.enabled` defaults to false; the Notion code stays for anyone who wants it.
@@ -154,8 +155,7 @@ Everything runs as tasks on a durable SQLite-backed queue (`queue/`), so a resta
 
 ## 7. What comes next
 
-1. **v1.0**: Docker image, PyPI release `jobradar-agent`, a tagged release; WhatsApp as an
-   experimental source.
+1. **WhatsApp** as an experimental source (issue #147). Releases: see `docs/RELEASING.md`.
 2. **More sources**: SuccessFactors readers starting with Wipro's sitemap; finding a company's
    boards from its name.
 3. **Jev matching** (needs the owner's TypeSafe key): run Jev beside the current matcher, compare,

@@ -8,7 +8,7 @@
 
 JobRadar is an open-source, self-hosted agent. It reads company career sites directly (Greenhouse, Lever, Ashby, SmartRecruiters, Workday and Oracle boards, plus freehire.me's search across about 90 hiring systems), watches hiring-drive pages and your Telegram job channels, and takes jobs you forward by email. It reads each job page, pulls out each job's details (free rules first, an LLM only when needed), scores how well each job fits your profile, emails you only about strong matches you're eligible for, builds a tailored one-page LaTeX resume, and lays everything out on a local dashboard (and in Notion, if you want it). You review and click Submit; JobRadar never applies for you.
 
-> **Status:** pre-1.0, and I use it every day for my own job search. Working today: company boards, hiring-drive pages, Telegram and email-forward sources, dedupe, ad and scam filtering, free extraction with a Gemini fallback, the Match Score, email alerts and digests, tailored resumes, follow-up reminders, replies from companies, and a local dashboard. Notion and Telegram are optional. Not done yet: [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev) matching. See the [roadmap](#roadmap).
+> **Status:** 1.0, and I use it every day for my own job search. Working today: company boards, hiring-drive pages, Telegram and email-forward sources, dedupe, ad and scam filtering, free extraction with a Gemini fallback, the Match Score, email alerts and digests, tailored resumes, follow-up reminders, replies from companies, and a local dashboard. Notion and Telegram are optional. Not done yet: [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev) matching. See the [roadmap](#roadmap).
 
 ---
 
@@ -265,7 +265,8 @@ Most details come from free rules, and dedupe runs before any model call. With G
 | **v0.5 Dashboard** | Local web dashboard, skills page, full-text search, phone via Tailscale; Notion and Telegram optional | ✓ |
 | **Matching with Jev** | [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev) answers the match questions with calibrated confidence, beside the LLM first | planned |
 | **Text-only posts** | Posts without links, poster OCR | planned |
-| **v1.0 Public release** | Docker image, PyPI (`jobradar-agent`), setup guide; WhatsApp as experimental | planned: new user running in under 15 minutes |
+| **v1.0 Public release** | Docker image, PyPI (`jobradar-agent`), install guides for uv, pip and Docker, troubleshooting | ✓ |
+| **WhatsApp (experimental)** | Read WhatsApp job groups, off by default | planned |
 
 ## Documentation
 

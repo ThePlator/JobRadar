@@ -491,8 +491,9 @@ Plan: [docs/plans/v1-release.md](docs/plans/v1-release.md). Issues #148, #149, #
 - [ ] `wa-bridge/` Node sidecar + `sources/whatsapp.py` (local HTTP), off by default, with a ban-risk warning
 - [x] Install docs: uv tool, pip and Docker in the README, each three commands; SETUP.md Docker section and key guides (Gemini, Gmail app password, Telegram); TROUBLESHOOTING.md for every `doctor` message; site install snippet; every command run against a built wheel and the image (#145)
 - [ ] Docs later: screenshots in the setup walkthrough, plugin authoring guide
-- [ ] CI: Docker build, template compile, gitleaks, Dependabot
-- [ ] Release: tag `v1.0.0`, publish the image and the PyPI package `jobradar-agent`
+- [x] CI: Docker build with a resume compiled offline, gitleaks; the wheel installed in an empty folder
+- [ ] Dependabot
+- [x] Release `1.0.0`: `v1.0.0rc1` dry run (TestPyPI, GHCR, GitHub pre-release), then `v1.0.0` (#146)
 - [x] Fresh-machine test: the README followed cold with a real key (2026-12-10)
 
 **Exit gate:** a new user is running it in under 15 minutes.
