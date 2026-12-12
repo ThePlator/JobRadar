@@ -51,6 +51,21 @@ async def greenhouse(client: httpx.AsyncClient, board: str) -> list[BoardPosting
     ]
 
 
+async def recruitee(client: httpx.AsyncClient, board: str) -> list[BoardPosting]:
+    data = await get_json(client, f"https://{board}.recruitee.com/api/offers/")
+    return [
+        BoardPosting(
+            id=str(j["id"]),
+            title=str(j.get("title") or ""),
+            location=str(j.get("location") or _join(j.get("city"), j.get("country"))),
+            url=str(j.get("careers_url") or ""),
+            posted_at=parse_time(str(j.get("created_at") or "").removesuffix(" UTC")),
+        )
+        for j in data.get("offers", [])
+        if j.get("id") and j.get("careers_url")
+    ]
+
+
 async def lever(client: httpx.AsyncClient, board: str) -> list[BoardPosting]:
     try:
         data = await get_json(client, f"https://api.lever.co/v0/postings/{board}", {"mode": "json"})
@@ -332,6 +347,7 @@ async def oracle_board(client: httpx.AsyncClient, board: str) -> list[BoardPosti
 
 READERS: dict[str, Reader] = {
     "greenhouse": greenhouse,
+    "recruitee": recruitee,
     "lever": lever,
     "ashby": ashby,
     "smartrecruiters": smartrecruiters,

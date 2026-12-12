@@ -66,10 +66,13 @@ class WhatsAppSourceConfig(_Strict):
     port: int = Field(default=8765, ge=1024, le=65535)
 
 
-BoardATS = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle"]
+BoardATS = Literal[
+    "greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle", "recruitee"
+]
 _ATS_NAMES = {
     "greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby",
     "smartrecruiters": "SmartRecruiters", "workday": "Workday", "oracle": "Oracle",
+    "recruitee": "Recruitee",
 }  # fmt: skip
 # A Workday career site: "<company>.wd<N>.myworkdayjobs.com/<Site>" (its board name in config).
 WORKDAY_BOARD = re.compile(
@@ -89,6 +92,7 @@ _BOARD_LINKS = [
     ("ashby", r"api\.ashbyhq\.com/posting-api/job-board/([A-Za-z0-9._-]+)"),
     ("smartrecruiters", r"(?:jobs|careers)\.smartrecruiters\.com/([A-Za-z0-9._-]+)"),
     ("smartrecruiters", r"api\.smartrecruiters\.com/v1/companies/([A-Za-z0-9._-]+)"),
+    ("recruitee", r"([A-Za-z0-9._-]+)\.recruitee\.com"),
 ]
 # The careers link (optionally with a language part, /en-US/) or the API address.
 _WORKDAY_LINK = re.compile(
@@ -110,7 +114,8 @@ def board_from_link(link: str) -> tuple[str, str]:
         if m := re.search(r"^(?:https?://)?(?:www\.)?" + pattern, link.strip(), re.IGNORECASE):
             return ats, m.group(1)
     raise ValueError(
-        f"{link!r} isn't a Greenhouse, Lever, Ashby, SmartRecruiters, Workday or Oracle board link "
+        f"{link!r} isn't a Greenhouse, Lever, Ashby, SmartRecruiters, Workday, Oracle or "
+        "Recruitee board link "
         "(e.g. https://job-boards.greenhouse.io/stripe)"
     )
 
@@ -166,6 +171,7 @@ class BoardsConfig(_Strict):
     smartrecruiters: dict[str, str] | list[str] = Field(default_factory=dict)
     workday: dict[str, str] | list[str] = Field(default_factory=dict)  # India postings only
     oracle: dict[str, str] | list[str] = Field(default_factory=dict)  # India postings only
+    recruitee: dict[str, str] | list[str] = Field(default_factory=dict)
     # Every board as a flat list; filled from the sections above (or given directly).
     companies: list[BoardRef] = Field(default_factory=list)
 

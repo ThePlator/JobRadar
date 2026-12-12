@@ -4,6 +4,12 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- **Recruitee company boards.** Watch a company that hires through Recruitee with
+  `jobradar boards add https://<company>.recruitee.com`: its public jobs feed is read like the
+  other hiring systems, so new postings reach you minutes after they go up.
+
 ## [1.0.0] - 2026-12-11
 
 The first public release. Install it with `uv tool install jobradar-agent`, `pip install jobradar-agent`, or Docker (`ghcr.io/theplator/jobradar`), then run `jobradar init`: see the [quick start](https://github.com/ThePlator/JobRadar#quick-start). Everything below is what JobRadar does today.

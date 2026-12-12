@@ -100,6 +100,40 @@ async def test_readers_give_one_shape() -> None:
     assert (sr.url, sr.level) == ("https://jobs.smartrecruiters.com/BoschGroup/s1", "entry_level")
 
 
+def recruitee_job(job_id: int, title: str, location: str = "Bengaluru, India") -> dict[str, Any]:
+    return {"id": job_id, "title": title, "location": location, "city": "Bengaluru",
+            "country": "India", "careers_url": f"https://bunq.recruitee.com/o/{job_id}",
+            "created_at": "2026-12-08 20:56:42 UTC"}  # fmt: skip
+
+
+@respx.mock
+async def test_recruitee_reader() -> None:
+    respx.get("https://bunq.recruitee.com/api/offers/").respond(json={"offers": [
+        recruitee_job(1, "Backend Engineer"),
+        {"title": "No id or link"},  # skipped
+    ]})  # fmt: skip
+    async with httpx.AsyncClient() as client:
+        (job,) = await readers.recruitee(client, "bunq")
+    assert (job.id, job.title, job.location, job.url) == (
+        "1",
+        "Backend Engineer",
+        "Bengaluru, India",
+        "https://bunq.recruitee.com/o/1",
+    )
+    assert job.posted_at is not None and job.posted_at.date().isoformat() == "2026-12-08"
+
+
+@respx.mock
+async def test_recruitee_empty_and_gone() -> None:
+    route = respx.get("https://bunq.recruitee.com/api/offers/")
+    route.respond(json={"offers": []})
+    async with httpx.AsyncClient() as client:
+        assert await readers.recruitee(client, "bunq") == []
+        route.respond(404)
+        with pytest.raises(BoardGone):
+            await readers.recruitee(client, "bunq")
+
+
 @respx.mock
 async def test_reader_errors_are_told_apart() -> None:
     respx.get(GH).respond(404)
@@ -257,6 +291,9 @@ def test_board_config() -> None:
         ("https://jobs.ashbyhq.com/sarvam", "ashby", "sarvam"),
         ("https://jobs.smartrecruiters.com/BoschGroup", "smartrecruiters", "BoschGroup"),
         ("https://careers.smartrecruiters.com/Freshworks", "smartrecruiters", "Freshworks"),
+        ("https://bunq.recruitee.com", "recruitee", "bunq"),
+        ("https://bunq.recruitee.com/o/backend-engineer", "recruitee", "bunq"),
+        ("careers.bunq.recruitee.com", "recruitee", "careers.bunq"),
     ],
 )  # fmt: skip
 def test_board_links(link: str, ats: str, company: str) -> None:
