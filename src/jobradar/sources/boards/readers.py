@@ -51,6 +51,21 @@ async def greenhouse(client: httpx.AsyncClient, board: str) -> list[BoardPosting
     ]
 
 
+async def workable(client: httpx.AsyncClient, board: str) -> list[BoardPosting]:
+    data = await get_json(client, f"https://apply.workable.com/api/v1/widget/accounts/{board}")
+    return [
+        BoardPosting(
+            id=str(j.get("shortcode") or ""),
+            title=str(j.get("title") or ""),
+            location=_join(j.get("city"), j.get("country")),
+            url=str(j.get("url") or ""),
+            posted_at=parse_time(j.get("published_on")),
+        )
+        for j in data.get("jobs", [])
+        if j.get("shortcode") and j.get("url")
+    ]
+
+
 async def lever(client: httpx.AsyncClient, board: str) -> list[BoardPosting]:
     try:
         data = await get_json(client, f"https://api.lever.co/v0/postings/{board}", {"mode": "json"})
@@ -335,6 +350,7 @@ READERS: dict[str, Reader] = {
     "lever": lever,
     "ashby": ashby,
     "smartrecruiters": smartrecruiters,
+    "workable": workable,
     "workday": workday,
     "oracle": oracle_board,
 }

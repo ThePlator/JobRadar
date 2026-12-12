@@ -34,7 +34,7 @@ JobRadar fixes that:
 flowchart TB
     subgraph Sources
         TG["Telegram channels<br/>and groups"]
-        BD["Company job boards<br/>Greenhouse · Lever · Workday …"]
+        BD["Company job boards<br/>Greenhouse · Lever · Workable · Workday …"]
         FW["Jobs you forward<br/>by email"]
     end
 
