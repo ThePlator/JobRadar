@@ -108,6 +108,19 @@ def test_plain_render_keeps_the_layout() -> None:
     assert "\\BLOCK" not in tex and "\\VAR" not in tex
 
 
+def test_modern_render_uses_the_same_content() -> None:
+    tex = render(content_from_profile(PROFILE), "modern")
+    assert "\\BLOCK" not in tex and "\\VAR" not in tex
+    assert r"\bfseries Asha Rao" in tex
+    assert (
+        r"\href{mailto:asha@example.com}{asha@example.com} $|$ +91-90000 00000 $|$ Pune, India"
+        in tex
+    )
+    assert r"{Backend Intern \textbar{} Acme}{Feb 2026 - May 2026}" in tex
+    assert r"\item Cut query time by \textbf{25\%} with indexing." in tex
+    assert "{B.Tech, Electrical Engineering (CGPA: 7.54/10)}{Bihar, India}" in tex
+
+
 def test_profile_values_cannot_inject_latex() -> None:
     evil = json.loads(json.dumps(PROFILE))
     evil["basics"]["name"] = r"\input{/etc/passwd}"
@@ -375,6 +388,20 @@ async def test_example_profile_compiles_to_one_page(tmp_path: Path) -> None:
     for profile in (PROFILE, load_profile(Path("profile.example.yaml"))):
         pdf = await compile_pdf(render(content_from_profile(profile)), tmp_path / "r.pdf")
         assert page_count(pdf) == 1
+
+
+@pytest.mark.skipif(engine() is None, reason="no LaTeX engine installed")
+async def test_modern_template_compiles_example_profile_to_one_page(tmp_path: Path) -> None:
+    from jobradar.profile import load_profile
+    from jobradar.resume import ats
+    from jobradar.resume.compile import compile_pdf
+    from jobradar.resume.validate import page_count
+
+    for profile in (PROFILE, load_profile(Path("profile.example.yaml"))):
+        content = content_from_profile(profile)
+        pdf = await compile_pdf(render(content, "modern"), tmp_path / "r.pdf")
+        assert page_count(pdf) == 1
+        assert ats.check(pdf, content, [], profile).problems == []
 
 
 # ---- triggers -----------------------------------------------------------------------------

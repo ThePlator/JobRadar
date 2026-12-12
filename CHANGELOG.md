@@ -4,6 +4,10 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- A second resume layout, `modern`: sans serif with a left-aligned header. Set `resume.template: modern` in config.yaml to use it.
+
 ## [1.0.0] - 2026-12-11
 
 The first public release. Install it with `uv tool install jobradar-agent`, `pip install jobradar-agent`, or Docker (`ghcr.io/theplator/jobradar`), then run `jobradar init`: see the [quick start](https://github.com/ThePlator/JobRadar#quick-start). Everything below is what JobRadar does today.
