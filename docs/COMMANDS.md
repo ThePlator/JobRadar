@@ -148,7 +148,7 @@ Builds your profile as written into `output/profile_preview.pdf` (and `.tex`), t
 ```bash
 uv run jobradar resume a7321a04
 ```
-Builds a tailored resume for that job (the first 8 characters of its Job ID in Notion) as a new version, e.g. `output/Salesforce_SoftwareEngineeringMTS_20261014_v1.pdf` with its `.tex`. Prints anything the checker undid ("kept your wording: …"), the same text check, and how many of the job's skills that you have are on the page. `--plain` skips tailoring; `--template path/to/your.tex.j2` uses another layout. JobRadar also builds one by itself when a job first scores 85+ (`scoring.auto_resume_above`, at most `resume.max_per_day`) and when you set a job to Shortlisted.
+Builds a tailored resume for that job (the first 8 characters of its Job ID in Notion) as a new version, e.g. `output/Salesforce_SoftwareEngineeringMTS_20261014_v1.pdf` with its `.tex`. Prints anything the checker undid ("kept your wording: …"), the same text check, and how many of the job's skills that you have are on the page. `--plain` skips tailoring; `--template path/to/your.tex.j2` uses another layout. The built-in layouts are `classic` and `modern`: set `resume.template: modern` in config.yaml to use the modern layout (sans serif, left-aligned header) by default. JobRadar also builds one by itself when a job first scores 85+ (`scoring.auto_resume_above`, at most `resume.max_per_day`) and when you set a job to Shortlisted.
 
 ```bash
 uv run jobradar resume review a7321a04

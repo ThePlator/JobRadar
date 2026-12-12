@@ -1,0 +1,129 @@
+\documentclass[a4paper,10pt]{article}
+% Sans by default on every engine: pdfLaTeX gets Computer Modern Sans, XeTeX (Tectonic)
+% gets Latin Modern Sans, with no font package to load.
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[top=0.4in, bottom=0.35in, left=0.5in, right=0.5in]{geometry}
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=blue]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+% Hiring software reads the PDF's text, not the page. With pdfLaTeX: map every glyph back to
+% its letter, and put real spaces between words so bold or italic runs don't merge with
+% their neighbours ("pipelineinPython"). Other engines skip both.
+\ifdefined\pdfgentounicode \input{glyphtounicode}\pdfgentounicode=1 \fi
+\ifdefined\pdfinterwordspaceon \pdfinterwordspaceon \fi
+
+\definecolor{accent}{HTML}{1F4E79}
+
+\pagestyle{empty}
+\renewcommand{\labelitemi}{\textbullet}
+\renewcommand{\labelitemii}{\textbullet}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\urlstyle{same}
+
+\titleformat{\section}{
+  \vspace{-6pt}\raggedright\large\bfseries\color{accent}
+}{}{0em}{}[\vspace{3pt}{\color{accent}\titlerule}\vspace{-2pt}]
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+  \begin{tabular*}{\linewidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & {\small\color{accent}#2} \\
+    {\small #3} & {\small\textit{#4}} \\
+  \end{tabular*}\vspace{-6pt}
+}
+
+\begin{document}
+
+%---------- Header ----------
+{\color{accent}{\LARGE\bfseries \VAR{r.name}}\par}
+\vspace{2pt}
+\BLOCK{ if r.headline }
+{\large\color{accent} \VAR{r.headline}\par}
+\vspace{2pt}
+\BLOCK{ endif }
+{\small \BLOCK{+ for text, link in r.contact }\BLOCK{ if link }\VAR{href(link, text)}\BLOCK{ else }\VAR{text}\BLOCK{ endif }\BLOCK{ if not loop.last } $|$ \BLOCK{ endif }\BLOCK{ endfor }\par}
+\BLOCK{ if r.links }
+\vspace{1pt}
+{\small \BLOCK{ for url in r.links }\VAR{href(url)}\BLOCK{ if not loop.last } $|$ \BLOCK{ endif }\BLOCK{ endfor }\par}
+\BLOCK{ endif }
+\vspace{4pt}
+{\color{accent}\rule{\textwidth}{1.2pt}}\par
+\vspace{2pt}
+
+%----------- Summary -----------
+\section*{Summary}
+\vspace{-2pt}
+\VAR{bold(r.summary)}
+
+%----------- Skills -----------
+\BLOCK{ if r.skills }
+\vspace{-6pt}
+\section*{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}, itemsep=-2pt]
+\BLOCK{ for label, skills in r.skills }
+  \item {\color{accent}\textbf{\VAR{label}:}} \VAR{", ".join(skills)}
+\BLOCK{ endfor }
+\end{itemize}
+\BLOCK{ endif }
+\BLOCK{ if r.experience }
+
+%----------- Experience -----------
+\vspace{-6pt}
+\section*{Experience}
+\begin{itemize}[leftmargin=0.15in]
+
+\BLOCK{ for x in r.experience }
+\resumeSubheading
+    {\VAR{x.heading}}{\VAR{x.dates}}
+    {\VAR{x.subtitle}\BLOCK{ if x.url } $|$ \VAR{href(x.url)}\BLOCK{ endif }}{\VAR{x.side}}
+\BLOCK{ if x.bullets }
+    \begin{itemize}[leftmargin=1.4em, itemsep=1pt, parsep=0pt, topsep=1pt]
+\BLOCK{ for b in x.bullets }
+    \item \VAR{bold(b)}
+\BLOCK{ endfor }
+    \end{itemize}
+\BLOCK{ endif }
+
+\BLOCK{ endfor }
+\end{itemize}
+\BLOCK{ endif }
+\BLOCK{ if r.projects }
+
+%----------- Projects -----------
+\vspace{-10pt}
+\section*{Projects}
+\begin{itemize}[leftmargin=0.15in]
+
+\BLOCK{ for p in r.projects }
+\resumeSubheading
+    {\VAR{p.heading}\BLOCK{ if p.url } $|$ \mdseries\small \VAR{href(p.url)}\BLOCK{ endif }}{\VAR{p.dates}}
+    {\VAR{p.subtitle}}{\VAR{p.side}}
+\BLOCK{ if p.bullets }
+    \begin{itemize}[leftmargin=1.4em, itemsep=1pt, parsep=0pt, topsep=1pt]
+\BLOCK{ for b in p.bullets }
+    \item \VAR{bold(b)}
+\BLOCK{ endfor }
+    \end{itemize}
+\BLOCK{ endif }
+
+\BLOCK{ endfor }
+\end{itemize}
+\BLOCK{ endif }
+\BLOCK{ if r.education }
+
+%----------- Education -----------
+\vspace{-10pt}
+\section*{Education}
+\begin{itemize}[leftmargin=0.15in]
+\BLOCK{ for e in r.education }
+  \resumeSubheading
+    {\VAR{e.school}}{\VAR{e.years}}
+    {\VAR{e.degree}}{\VAR{e.location}}
+\BLOCK{ endfor }
+\end{itemize}
+\BLOCK{ endif }
+
+\end{document}

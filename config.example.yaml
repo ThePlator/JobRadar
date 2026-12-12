@@ -78,7 +78,7 @@ scoring:
   auto_resume_above: 85   # at or above → resume + kit built automatically; null = only on Shortlisted
 
 resume:
-  template: classic       # your LaTeX layout (src/jobradar/resume/templates/), or a path to a .tex.j2
+  template: classic       # classic or modern (src/jobradar/resume/templates/), or a path to a .tex.j2
   max_pages: 1
   tailor: true            # false: every resume is profile.yaml as written
   max_per_day: 10         # automatic builds (score >= auto_resume_above); Shortlisted always builds
