@@ -802,7 +802,7 @@ def boards(
         typer.echo("Read every board. New postings (if any) are queued for `jobradar run`.\n")
     ats_names = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby",
                  "smartrecruiters": "SmartRecruiters", "workday": "Workday",
-                 "oracle": "Oracle"}  # fmt: skip
+                 "oracle": "Oracle", "recruitee": "Recruitee"}  # fmt: skip
     width = max(len(ref.label.split(" · ", 1)[1]) for ref in config.companies) + 2
     typer.echo(f"  {'':<{width}}{'postings':>8}  {'passed on':>9}  {'last read (UTC)':<16}  status")
     for ats, title in ats_names.items():
