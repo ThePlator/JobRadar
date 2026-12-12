@@ -66,10 +66,17 @@ class WhatsAppSourceConfig(_Strict):
     port: int = Field(default=8765, ge=1024, le=65535)
 
 
-BoardATS = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "workday", "oracle"]
+BoardATS = Literal[
+    "greenhouse", "lever", "ashby", "smartrecruiters", "workable", "workday", "oracle"
+]
 _ATS_NAMES = {
-    "greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby",
-    "smartrecruiters": "SmartRecruiters", "workday": "Workday", "oracle": "Oracle",
+    "greenhouse": "Greenhouse",
+    "lever": "Lever",
+    "ashby": "Ashby",
+    "smartrecruiters": "SmartRecruiters",
+    "workable": "Workable",
+    "workday": "Workday",
+    "oracle": "Oracle",
 }  # fmt: skip
 # A Workday career site: "<company>.wd<N>.myworkdayjobs.com/<Site>" (its board name in config).
 WORKDAY_BOARD = re.compile(
@@ -89,6 +96,7 @@ _BOARD_LINKS = [
     ("ashby", r"api\.ashbyhq\.com/posting-api/job-board/([A-Za-z0-9._-]+)"),
     ("smartrecruiters", r"(?:jobs|careers)\.smartrecruiters\.com/([A-Za-z0-9._-]+)"),
     ("smartrecruiters", r"api\.smartrecruiters\.com/v1/companies/([A-Za-z0-9._-]+)"),
+    ("workable", r"apply\.workable\.com/([A-Za-z0-9._-]+)"),
 ]
 # The careers link (optionally with a language part, /en-US/) or the API address.
 _WORKDAY_LINK = re.compile(
@@ -166,6 +174,7 @@ class BoardsConfig(_Strict):
     smartrecruiters: dict[str, str] | list[str] = Field(default_factory=dict)
     workday: dict[str, str] | list[str] = Field(default_factory=dict)  # India postings only
     oracle: dict[str, str] | list[str] = Field(default_factory=dict)  # India postings only
+    workable: dict[str, str] | list[str] = Field(default_factory=dict)  # public API
     # Every board as a flat list; filled from the sections above (or given directly).
     companies: list[BoardRef] = Field(default_factory=list)
 

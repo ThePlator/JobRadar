@@ -257,6 +257,7 @@ def test_board_config() -> None:
         ("https://jobs.ashbyhq.com/sarvam", "ashby", "sarvam"),
         ("https://jobs.smartrecruiters.com/BoschGroup", "smartrecruiters", "BoschGroup"),
         ("https://careers.smartrecruiters.com/Freshworks", "smartrecruiters", "Freshworks"),
+        ("https://apply.workable.com/huggingface", "workable", "huggingface"),
     ],
 )  # fmt: skip
 def test_board_links(link: str, ats: str, company: str) -> None:
@@ -345,6 +346,59 @@ async def test_skipped_postings_are_explained(
     latest = json.loads(repo.get_board("greenhouse:stripe").latest_json or "{}")
     assert latest["verdict"] == "too senior"
     await w.aclose()
+
+
+# ---- workable reader --------------------------------------------------------------------------
+
+
+WORKABLE_API = "https://apply.workable.com/api/v1/widget/accounts/huggingface"
+
+
+def wh_job(
+    shortcode: str,
+    title: str,
+    city: str = "San Francisco",
+    country: str = "United States",
+    published: str = "2026-10-13T06:00:00Z",
+) -> dict[str, Any]:
+    return {
+        "shortcode": shortcode,
+        "title": title,
+        "city": city,
+        "country": country,
+        "locations": [city, country],
+        "url": f"https://apply.workable.com/j/{shortcode}",
+        "published_on": published,
+    }
+
+
+@respx.mock
+async def test_readers_include_workable() -> None:
+    respx.get(WORKABLE_API).respond(json={"jobs": [wh_job("1", "SWE Intern")]})
+    async with httpx.AsyncClient() as client:
+        (wb,) = await readers.workable(client, "huggingface")
+    assert (wb.id, wb.title, wb.location, wb.url) == (
+        "1",
+        "SWE Intern",
+        "San Francisco · United States",
+        "https://apply.workable.com/j/1",
+    )
+
+
+@respx.mock
+async def test_workable_empty_feed() -> None:
+    respx.get(WORKABLE_API).respond(json={"jobs": []})
+    async with httpx.AsyncClient() as client:
+        wb = await readers.workable(client, "huggingface")
+    assert wb == []
+
+
+@respx.mock
+async def test_workable_company_not_found() -> None:
+    respx.get("https://apply.workable.com/api/v1/widget/accounts/nonexistent").respond(404)
+    async with httpx.AsyncClient() as client:
+        with pytest.raises(BoardGone):
+            await readers.workable(client, "nonexistent")
 
 
 # ---- boards add / remove --------------------------------------------------------------------
