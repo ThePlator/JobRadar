@@ -127,6 +127,60 @@ without it, anyone on your network could open your jobs. The container runs as u
 first user on most Linux machines). If `id -u` prints something else and the setup says it can't
 write, give that user the folder: `sudo chown -R 1000 .`
 
+## Windows
+
+JobRadar also runs on Windows itself, and under WSL (Windows Subsystem for Linux) if
+you use Ubuntu there.
+Everything except the shell and the file paths is the same as on Linux.
+
+### With WSL
+
+1. Enable WSL if you haven't: `wsl --install` (Windows 11), or install WSL from the Microsoft
+   Store on Windows 10.
+2. Install uv inside WSL: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+3. Close and reopen the terminal (or start a new one) so `~/.local/bin` is on your PATH.
+4. `uv tool install jobradar-agent`.
+5. Create a folder and run the setup: `mkdir ~/jobradar && cd ~/jobradar && jobradar init`.
+6. `jobradar run`.
+
+Open http://127.0.0.1:8080 in your Windows browser. WSL forwards localhost, so the dashboard
+is there. (Inside the WSL terminal the same URL works too.)
+
+A few things are different from Linux:
+
+When `init` asks for your resume, answer with a path that WSL can read: `~/jobradar/resume.pdf`, or
+`/mnt/c/Users/you/resume.pdf` for a file on the Windows drive. A Windows path such as
+`C:\Users\you\resume.pdf` doesn't work in WSL.
+
+LaTeX for resume PDFs: install Tectonic in WSL using the install command from the
+[Tectonic install page](https://tectonic-typesetting.github.io/en-US/install.html), or
+`sudo apt install texlive-latex-extra`. Without one, resumes can't be built; `jobradar doctor`
+says so.
+
+Keep your JobRadar folder in the WSL filesystem (for example `~/jobradar`) instead of a folder
+under `/mnt/c/...`; files on the Windows drive are slow there.
+
+The dashboard is bound to 127.0.0.1 only, so other computers can't open it. If the dashboard
+doesn't open from the Windows browser, WSL may be in NAT mode without localhost forwarding.
+You can enable mirrored networking (Windows 11 22H2 or later) by setting
+`networkingMode=mirrored` in `.wslconfig`, then restarting WSL with `wsl --shutdown`.
+
+### With plain Windows (PowerShell)
+
+1. Install uv: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`.
+2. Open a new terminal afterwards; uv and the `jobradar` command are installed in
+   `%USERPROFILE%\.local\bin`.
+3. `uv tool install jobradar-agent`.
+4. Create a folder and run the setup: `mkdir jobradar; cd jobradar; jobradar init`.
+5. `jobradar run`.
+6. Open http://127.0.0.1:8080 in your browser.
+
+When `init` asks for your resume, answer with a Windows path, for example
+`C:\Users\you\resume.pdf`. LaTeX: install Tectonic from the
+[Tectonic install page](https://tectonic-typesetting.github.io/en-US/install.html).
+
+With pip instead, use a virtual environment; see the [quick start](../README.md#quick-start).
+
 ## Check everything
 
 ```bash

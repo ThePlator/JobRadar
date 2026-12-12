@@ -4,6 +4,11 @@ All notable changes to JobRadar are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+**Windows in the setup docs**
+- [docs/SETUP.md](docs/SETUP.md) has a Windows section: running JobRadar on Windows with uv in PowerShell, or under WSL (Ubuntu), with the steps that are different there (uv install, resume paths, LaTeX, and opening http://127.0.0.1:8080 in the Windows browser).
+
 ## [1.0.0] - 2026-12-11
 
 The first public release. Install it with `uv tool install jobradar-agent`, `pip install jobradar-agent`, or Docker (`ghcr.io/theplator/jobradar`), then run `jobradar init`: see the [quick start](https://github.com/ThePlator/JobRadar#quick-start). Everything below is what JobRadar does today.
